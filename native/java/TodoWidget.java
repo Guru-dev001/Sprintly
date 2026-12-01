@@ -56,6 +56,7 @@ public class TodoWidget extends AppWidgetProvider {
     static RemoteViews build(Context c) {
         RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.widget_todo);
         rv.setTextViewText(R.id.tcount, count(c));
+        WTheme.todo(rv, c);
         rv.setRemoteAdapter(R.id.tlist, new Intent(c, TodoWidgetService.class));
         rv.setEmptyView(R.id.tlist, R.id.tempty);
         rv.setTextViewText(R.id.tempty, WidgetStore.synced(c) ? "No to-dos for today" : "Open Sprintly once to load your to-dos");

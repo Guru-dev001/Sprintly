@@ -29,6 +29,7 @@ public class NotesWidget extends AppWidgetProvider {
     static RemoteViews build(Context c) {
         RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.widget_notes);
         JSONArray a = WidgetStore.arr(c, "notes");
+        WTheme.notes(rv, c);
         rv.setTextViewText(R.id.ncount, a.length() + (a.length() == 1 ? " note" : " notes"));
         rv.setRemoteAdapter(R.id.nlist, new Intent(c, NotesWidgetService.class));
         rv.setEmptyView(R.id.nlist, R.id.nempty);

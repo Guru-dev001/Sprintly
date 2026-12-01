@@ -37,8 +37,9 @@ public class TodoWidgetService extends RemoteViewsService {
             SpannableString s = new SpannableString(o == null ? "" : o.optString("t"));
             if (d && s.length() > 0) s.setSpan(new StrikethroughSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             rv.setTextViewText(R.id.t_text, s);
-            rv.setTextColor(R.id.t_text, d ? 0xFF8E99AB : 0xFFF3EEE6);
-            rv.setImageViewResource(R.id.t_box, d ? R.drawable.ic_check_on : R.drawable.ic_check_off);
+            rv.setTextColor(R.id.t_text, d ? WTheme.muted(c) : WTheme.text(c));
+            rv.setInt(R.id.item_bg, "setColorFilter", WTheme.row(c));
+            WTheme.box(rv, c, R.id.t_box, R.id.t_tick, d);
             int color = "high".equals(pri) ? 0xFFDE3C31 : ("low".equals(pri) ? 0xFF4A90E2 : 0xFFE8A82A);
             rv.setInt(R.id.t_pri, "setBackgroundColor", color);
             Intent fill = new Intent();

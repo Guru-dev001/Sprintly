@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/item_root" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:background="@drawable/widget_row_bg"
-    android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="8dp" android:paddingBottom="8dp">
-    <TextView android:id="@+id/item_title" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:maxLines="2" android:ellipsize="end"
-        android:textColor="#F3EEE6" android:textSize="12sp" android:textStyle="bold" />
-    <TextView android:id="@+id/item_body" android:layout_width="match_parent" android:layout_height="0dp"
-        android:layout_weight="1" android:layout_marginTop="3dp" android:ellipsize="end" android:maxLines="3"
-        android:textColor="#B4BDCB" android:textSize="11sp" />
-</LinearLayout>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/item_root" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/item_bg" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitXY" android:src="@drawable/widget_row_fill" android:contentDescription="@null" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+        android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="8dp" android:paddingBottom="8dp">
+        <TextView android:id="@+id/item_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:maxLines="2" android:ellipsize="end"
+            android:textColor="#F3EEE6" android:textSize="12sp" android:textStyle="bold" />
+        <TextView android:id="@+id/item_body" android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="1" android:layout_marginTop="3dp" android:ellipsize="end" android:maxLines="3"
+            android:textColor="#B4BDCB" android:textSize="11sp" />
+    </LinearLayout>
+</FrameLayout>

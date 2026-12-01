@@ -1030,13 +1030,15 @@ body.pl-lock{overflow:hidden;}
 .notes-search::placeholder{color:var(--muted);}
 .notes-add{flex:0 0 auto;padding:10px 14px;border-radius:12px;border:1px solid var(--accent);background:var(--fill);color:var(--on-fill);font:900 13px 'Figtree',sans-serif;cursor:pointer;transition:transform .15s;}
 .notes-add:active{transform:scale(.97);}
-.notes-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;}
-.note-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px 10px;display:flex;flex-direction:column;gap:6px;height:168px;overflow:hidden;cursor:pointer;transition:border-color .2s,transform .15s;}
-.note-card:active{transform:scale(.98);border-color:var(--accent);}
-.note-card .nc-title{font-size:15px;font-weight:800;color:var(--text);line-height:1.25;flex:0 0 auto;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;}
-.note-card .nc-body{font-size:13px;font-weight:600;line-height:1.45;color:var(--muted);flex:1 1 auto;min-height:0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;word-break:break-word;}
+.notes-list{display:flex;flex-direction:column;gap:8px;}
+.note-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;display:flex;flex-direction:row;align-items:center;gap:10px;height:62px;overflow:hidden;cursor:pointer;transition:border-color .2s,transform .15s;}
+.note-card:active{transform:scale(.985);border-color:var(--accent);}
+.note-card .nc-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;}
+.note-card .nc-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.note-card .nc-title{font-size:14.5px;font-weight:800;color:var(--text);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.note-card .nc-body{font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .note-card .nc-title.ph,.note-card .nc-body.ph{opacity:.6;}
-.note-date{font-size:11px;font-weight:700;color:var(--muted);flex:0 0 auto;border-top:1px solid var(--border);padding-top:8px;}
+.note-date{font-size:11px;font-weight:700;color:var(--muted);flex:0 0 auto;}
 .note-full{position:fixed;inset:0;z-index:9000;background:var(--bg);display:none;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));}
 .note-full.open{display:flex;}
 .nf-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;}
@@ -2238,7 +2240,42 @@ function saveSections(){try{STORE.setItem(SECTIONS_KEY,JSON.stringify(sections))
 function savePlanner(){try{STORE.setItem(PLANNER_KEY,JSON.stringify(plannerData));}catch(e){}cloudPush('chiefPlannerV1');try{nativeSyncSoon();}catch(_){}}
 
 function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-function ck(sid,hid,dk){return !!state[sid+'_'+hid+'_'+dk];}
+/* ── Per-day task history: changing tasks or tabs only changes today and later days ── */
+const HIST_KEY=NS+'chiefLayoutHistV1';
+let layoutHist=[];
+try{layoutHist=JSON.parse(STORE.getItem(HIST_KEY)||'[]')||[];}catch(e){layoutHist=[];}
+if(!Array.isArray(layoutHist)) layoutHist=[];
+function saveHist(){try{STORE.setItem(HIST_KEY,JSON.stringify(layoutHist));}catch(e){}cloudPush('chiefLayoutHistV1');}
+function layoutFor(dk){for(let i=0;i<layoutHist.length;i++){if(dk<layoutHist[i].until) return layoutHist[i];}return null;}
+function secsFor(dk){const h=layoutFor(dk);return h?h.sections:sections;}
+function stateFor(dk){const h=layoutFor(dk);return h?h.state:state;}
+function ck(sid,hid,dk){return !!stateFor(dk)[sid+'_'+hid+'_'+dk];}
+function totalOn(dk){return secsFor(dk).reduce((a,s)=>a+s.habits.length,0);}
+function doneOn(dk){return secsFor(dk).reduce((a,s,sid)=>a+s.habits.filter((_,hid)=>ck(sid,hid,dk)).length,0);}
+/* this tab's counts on a given day (older days are matched by tab name) */
+function catOn(sec,sid,dk){
+  const L=secsFor(dk); let s=sec,i=sid;
+  if(L!==sections){i=L.findIndex(x=>x.label===sec.label); if(i<0) return{done:0,total:0}; s=L[i];}
+  return{done:s.habits.filter((_,hid)=>ck(i,hid,dk)).length,total:s.habits.length};
+}
+/* the date of every saved tick */
+function allTicks(){
+  const out=[], last=layoutHist.length?layoutHist[layoutHist.length-1].until:'';
+  layoutHist.forEach(h=>Object.keys(h.state).forEach(k=>{if(h.state[k]) out.push(k.split('_').slice(2).join('_'));}));
+  Object.keys(state).forEach(k=>{const dk=k.split('_').slice(2).join('_'); if(state[k]&&dk>=last) out.push(dk);});
+  return out;
+}
+/* call right before changing tasks/tabs: keeps the days before today exactly as they were */
+function freezeLayout(){
+  const t=dateKey(new Date());
+  if(layoutHist.some(h=>h.until===t)) return;
+  const prev=layoutHist.length?layoutHist[layoutHist.length-1].until:'';
+  const h={until:t,sections:JSON.parse(JSON.stringify(sections)),state:{}};
+  Object.keys(state).forEach(k=>{const dk=k.split('_').slice(2).join('_'); if(dk<t&&dk>=prev) h.state[k]=state[k];});
+  layoutHist.push(h); layoutHist.sort((a,b)=>a.until<b.until?-1:1); saveHist();
+}
+function canEditLayout(){return getDayKey(activeDayOffset)>=dateKey(new Date());}
+function pastGuard(){ if(canEditLayout()) return false; showToast('Past days stay as they were. Change tasks from today.'); return true; }
 
 function getPlannerDate(){const d=new Date(now);d.setDate(now.getDate()+plannerOffset);return d;}
 function getPlannerKey(){return dateKey(getPlannerDate());}
@@ -2264,13 +2301,13 @@ function toggle(sid,hid,dk,el){
   if(es!=='ok'){showToast(es==='past'?'🔒 Locked. You can edit yesterday, today and upcoming days.':'🔒 You can\'t tick tasks for a future day.');return;}
   const k=sid+'_'+hid+'_'+dk;
   const wasComplete=secComplete(sid,dk), pctBefore=dayPct(dk);
-  state[k]=!state[k]; save();
-  el.classList.toggle('done',state[k]);
+  const S=stateFor(dk); S[k]=!S[k]; if(S===state) save(); else saveHist();
+  el.classList.toggle('done',S[k]);
   el.classList.add('popping');
   setTimeout(()=>el.classList.remove('popping'),300);
   updateProgress(); updateDayDots();
   // celebrate: tab finished, then 50%, then 100% (shown one after another)
-  if(state[k]){
+  if(S[k]){
     const pctAfter=dayPct(dk);
     if(!wasComplete&&secComplete(sid,dk)) setTimeout(()=>showSectionCelebration(sid),380);
     if(pctBefore<50&&pctAfter>=50&&pctAfter<100) setTimeout(()=>showMilestone('half'),420);
@@ -2278,7 +2315,7 @@ function toggle(sid,hid,dk,el){
   }
 }
 function secComplete(sid,dk){
-  const sec=sections[sid];
+  const sec=secsFor(dk)[sid];
   return !!sec&&sec.habits.length>0&&sec.habits.every((_,h)=>ck(sid,h,dk));
 }
 
@@ -2350,12 +2387,12 @@ function showToast(msg){
 
 function updateProgress(){
   const dk=getDayKey(activeDayOffset);
-  const total=sections.reduce((a,s)=>a+s.habits.length,0);
-  const done=sections.reduce((a,s,sid)=>a+s.habits.filter((_,hid)=>ck(sid,hid,dk)).length,0);
+  const total=totalOn(dk);
+  const done=doneOn(dk);
   const pct=total?Math.round(done/total*100):0;
   if(editStatus(dk)==='ok'&&dk<=dateKey(new Date())&&window.__dailyPush){
     const cat={};
-    sections.forEach((sec,sid)=>{cat[sec.label]={done:sec.habits.filter((_,hid)=>ck(sid,hid,dk)).length,total:sec.habits.length};});
+    secsFor(dk).forEach((sec,sid)=>{cat[sec.label]={done:sec.habits.filter((_,hid)=>ck(sid,hid,dk)).length,total:sec.habits.length};});
     window.__dailyRefresh=()=>updateProgress();
     window.__dailyPush(dk,cat);
   }
@@ -2373,7 +2410,7 @@ function updateProgress(){
   const fi=pct===100?4:pct>=75?3:pct>=50?2:pct>=25?1:0;
   const fmsgs=["Begin with intention, Chief ✦","Great start, keep going!","Halfway — don't stop now!","Almost there, push through!","Perfect day, Chief! 🏆"];
   document.getElementById('footer-msg').textContent=fmsgs[fi];
-  sections.forEach((sec,sid)=>{
+  secsFor(dk).forEach((sec,sid)=>{
     const el=document.getElementById('sec-count-'+sid);
     if(el){
       const d=sec.habits.filter((_,hid)=>ck(sid,hid,dk)).length, n=sec.habits.length, left=n-d;
@@ -2390,7 +2427,7 @@ function updateDayDots(){
     const dk=getDayKey(offset);
     const dot=pill.querySelector('.d-dot');
     if(dot){
-      const any=sections.some((s,si)=>s.habits.some((_,hi)=>ck(si,hi,dk)));
+      const any=secsFor(dk).some((s,si)=>s.habits.some((_,hi)=>ck(si,hi,dk)));
       dot.classList.toggle('has-checks',any);
     }
   });
@@ -2506,8 +2543,8 @@ function pickSecQuote(label){
   return pickFrom(SEC_QUOTES);
 }
 function dayPct(dk){
-  const total=sections.reduce((a,x)=>a+x.habits.length,0);
-  const done=sections.reduce((a,x,sid)=>a+x.habits.filter((_,h)=>ck(sid,h,dk)).length,0);
+  const total=totalOn(dk);
+  const done=doneOn(dk);
   return total?Math.round(done/total*100):0;
 }
 function queueCard(o){ scQueue.push(o); if(!scOpen) nextCard(); }
@@ -2676,7 +2713,7 @@ function remapState(fn){
 
 /* progress ring around each category icon */
 function paintRing(sid,dk,root){
-  const r=root||document, sec=sections[sid]; if(!sec) return;
+  const r=root||document, sec=secsFor(dk)[sid]; if(!sec) return;
   const ring=r.querySelector('#sec-ring-'+sid); if(!ring) return;
   const n=sec.habits.length, d=sec.habits.filter((_,hid)=>ck(sid,hid,dk)).length, C=2*Math.PI*20, p=ring.querySelector('.rp');
   p.style.strokeDasharray=(n?d/n*C:0)+' '+C; p.style.opacity=d?1:0;
@@ -2695,8 +2732,12 @@ function renderSections(){
     const note=document.createElement('div');note.className='lock-note';
     note.textContent=es==='past'?'🔒 This day is locked. You can edit yesterday, today and upcoming days.':'🔒 Future days can\'t be ticked yet. Come back on the day.';
     cont.appendChild(note);
+  } else if(!canEditLayout()){
+    const note=document.createElement('div');note.className='lock-note';
+    note.textContent='\u2139\uFE0F Tasks here are as they were that day. Changes you make now start from today.';
+    cont.appendChild(note);
   }
-  sections.forEach((sec,sid)=>{
+  secsFor(dk).forEach((sec,sid)=>{
     const card=document.createElement('div');card.className='section-card';card.dataset.sid=sid;card.style.setProperty('--card-bg',sec.bg||CARD_BGS[sid%CARD_BGS.length]);card.dataset.bg='1';
     const head=document.createElement('div');head.className='section-head';
     head.innerHTML=`<div class="sec-ring" id="sec-ring-${sid}"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="rt" cx="24" cy="24" r="20"/><circle class="rp" cx="24" cy="24" r="20" style="stroke-dasharray:0 125.7;opacity:0"/></svg><div class="sec-icon" style="background:${tint(sec.color,13)}">${esc(sec.icon)}</div></div><div class="sec-mid"><div class="sec-title">${esc(sec.label)}</div></div><div class="sec-count" id="sec-count-${sid}">0/${sec.habits.length}</div><span class="sec-caret" aria-hidden="true"></span><button class="row-arrow" type="button" aria-label="Show edit options" aria-expanded="false">${ARROW}</button><div class="row-actions"><button class="sec-btn sec-edit" type="button" aria-label="Rename this tab" title="Edit tab">${PENCIL}</button><button class="sec-btn sec-del" type="button" aria-label="Delete this tab" title="Delete tab">✕</button></div>`;
@@ -2733,14 +2774,14 @@ function renderSections(){
     const doAdd=()=>{
       const v=cin.value.trim();
       if(!v){cin.focus();return;}
-      sections[sid].habits.push(v);
+      freezeLayout();sections[sid].habits.push(v);
       saveSections();renderSections();updateProgress();updateDayDots();
       showToast('Row added to '+sec.label+' ✦');
       const again=document.querySelector('#sections .section-card[data-sid="'+sid+'"] .card-add input');if(again)again.focus();
     };
     addRow.querySelector('.card-add-go').onclick=doAdd;
     cin.onkeydown=e=>{if(e.key==='Enter')doAdd();};
-    card.appendChild(addRow);
+    if(canEditLayout()) card.appendChild(addRow);
     cont.appendChild(card);
   });
   if(window.__qaRefresh)window.__qaRefresh();
@@ -2846,9 +2887,10 @@ document.addEventListener('DOMContentLoaded',function(){
   }
   function saveEdit(){
     const sec=sections[editSid];if(!sec){closePop();return;}
+    if(pastGuard()){closePop();return;}
     const v=INP.value.trim();
     if(!v){showToast('Give the tab a name first');INP.focus();return;}
-    sec.label=v;sec.icon=ICO.value.trim()||sec.icon||'✨';
+    freezeLayout();sec.label=v;sec.icon=ICO.value.trim()||sec.icon||'✨';
     sec.bg=CARD_BGS[selIdx];sec.color=SEC_COLORS[selIdx%SEC_COLORS.length];
     saveSections();renderSections();updateProgress();updateDayDots();
     closePop();showToast('Tab updated ✦');
@@ -2865,7 +2907,8 @@ document.addEventListener('DOMContentLoaded',function(){
     const v=INP.value.trim();
     if(!v){showToast('Give the tab a name first');INP.focus();return;}
     if(document.getElementById('sections').classList.contains('locked-day')){showToast('Switch to today to add a tab');return;}
-    sections.push({icon:'✨',color:SEC_COLORS[selIdx%SEC_COLORS.length],bg:CARD_BGS[selIdx],label:v,habits:[]});
+    if(pastGuard()) return;
+    freezeLayout();sections.push({icon:'✨',color:SEC_COLORS[selIdx%SEC_COLORS.length],bg:CARD_BGS[selIdx],label:v,habits:[]});
     saveSections();renderSections();updateProgress();updateDayDots();
     closePop();showToast('Tab added, Chief! ✦');
   }
@@ -2882,6 +2925,7 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 
 function editHabit(sid,hid,item){
+  if(pastGuard()) return;
   if(item.classList.contains('editing')) return;
   item.classList.add('editing');
   const lbl=item.querySelector('.habit-label'), old=sections[sid].habits[hid];
@@ -2893,7 +2937,7 @@ function editHabit(sid,hid,item){
   const finish=(save)=>{
     if(done) return; done=true;
     const v=inp.value.trim();
-    if(save&&v&&v!==old){sections[sid].habits[hid]=v;saveSections();showToast('Routine updated ✦');}
+    if(save&&v&&v!==old){freezeLayout();sections[sid].habits[hid]=v;saveSections();showToast('Routine updated ✦');}
     renderSections();updateProgress();updateDayDots();
   };
   inp.onkeydown=e=>{if(e.key==='Enter')finish(true);else if(e.key==='Escape')finish(false);};
@@ -2901,6 +2945,7 @@ function editHabit(sid,hid,item){
 }
 
 function editSection(sid,head){
+  if(pastGuard()) return;
   const sec=sections[sid];
   const iconEl=head.querySelector('.sec-ring')||head.querySelector('.sec-icon'), titleEl=head.querySelector('.sec-title'), btn=head.querySelector('.sec-edit');
   if(head.classList.contains('editing')){return;}
@@ -2911,6 +2956,7 @@ function editSection(sid,head){
   btn.innerHTML=CHECK;btn.setAttribute('aria-label','Save tab');
   ti.focus();ti.select();
   const save=()=>{
+    freezeLayout();
     sec.label=ti.value.trim()||sec.label;
     sec.icon=ii.value.trim()||sec.icon;
     saveSections();renderSections();updateProgress();updateDayDots();
@@ -2926,6 +2972,8 @@ function editSection(sid,head){
 function moveHabit(sid,hid,tsid,tidx){
   if(!sections[sid]||!sections[tsid]) return false;
   if(sid===tsid&&hid===tidx) return false;
+  if(pastGuard()) return false;
+  freezeLayout();
   const ids=sections.map((s,si)=>s.habits.map((_,hi)=>[si,hi]));
   const moved=ids[sid].splice(hid,1)[0];
   tidx=Math.max(0,Math.min(tidx,ids[tsid].length));
@@ -3084,6 +3132,8 @@ function attachRowDrag(handle,item,sid,hid){
 }
 
 function removeHabit(sid,hid){
+  if(pastGuard()) return;
+  freezeLayout();
   sections[sid].habits.splice(hid,1);
   remapState((si,hi)=>si!==sid?[si,hi]:(hi===hid?null:[si,hi>hid?hi-1:hi]));
   saveSections();
@@ -3127,6 +3177,7 @@ function askConfirm(o){
 function removeSection(sid){
   const sec=sections[sid];
   if(!sec) return;
+  if(pastGuard()) return;
   const n=sec.habits.length;
   askConfirm({
     icon:'🗑️',
@@ -3135,6 +3186,7 @@ function removeSection(sid){
     confirmText:'Delete',cancelText:'Keep it',danger:true
   }).then(yes=>{
     if(!yes||sections[sid]!==sec) return;
+    freezeLayout();
     sections.splice(sid,1);
     remapState((si,hi)=>si===sid?null:[si>sid?si-1:si,hi]);
     saveSections();
@@ -3293,9 +3345,9 @@ function renderDailySpider(containerId, dates){
 
 function getDayPct(d){
   const dk=dateKey(d);
-  const total=sections.reduce((a,s)=>a+s.habits.length,0);
+  const total=totalOn(dk);
   if(!total) return 0;
-  const done=sections.reduce((a,s,sid)=>a+s.habits.filter((_,hid)=>ck(sid,hid,dk)).length,0);
+  const done=doneOn(dk);
   return Math.round(done/total*100);
 }
 
@@ -3341,8 +3393,7 @@ function renderWeekView(){
     row.appendChild(lbl);
     dates.forEach(d=>{
       const dk=dateKey(d);
-      const total=sec.habits.length;
-      const done=sec.habits.filter((_,hid)=>ck(sid,hid,dk)).length;
+      const cc=catOn(sec,sid,dk), total=cc.total, done=cc.done;
       const pct=total?done/total:0;
       const lvl=pct===0?'':pct<0.26?'level1':pct<0.51?'level2':pct<1?'level3':'level4';
       const cell=document.createElement('div');cell.className='heat-cell '+(lvl||'');
@@ -3372,7 +3423,7 @@ function renderMonthView(){
     const p=getDayPct(dt);
     if(p>0) activeDays++;
     if(p>bestDayPct) bestDayPct=p;
-    const done=sections.reduce((a,s,sid)=>a+s.habits.filter((_,hid)=>ck(sid,hid,dateKey(dt))).length,0);
+    const done=doneOn(dateKey(dt));
     totalDone+=done;
   }
   const avgRate=totalPossible?Math.round(totalDone/totalPossible*100):0;
@@ -3426,10 +3477,10 @@ function renderYearView(){
     const dim=new Date(year,m+1,0).getDate();
     for(let d=1;d<=dim;d++){
       const dt=new Date(year,m,d);if(dt>now) break;
-      totalPossible+=totalH;
-      const done=sections.reduce((a,s,sid)=>a+s.habits.filter((_,hid)=>ck(sid,hid,dateKey(dt))).length,0);
+      totalPossible+=totalOn(dateKey(dt));
+      const done=doneOn(dateKey(dt));
       totalDone+=done;
-      if(done===totalH&&totalH>0) perfectDays++;
+      {const tt=totalOn(dateKey(dt)); if(done===tt&&tt>0) perfectDays++;}
     }
   }
   const avgRate=totalPossible?Math.round(totalDone/totalPossible*100):0;
@@ -3438,7 +3489,7 @@ function renderYearView(){
   });
 
   // Day-quality donut + per-category score bars (year to date)
-  const dayP=(dt)=>totalH?sections.reduce((a,s,sid)=>a+s.habits.filter((_,hid)=>ck(sid,hid,dateKey(dt))).length,0)/totalH:0;
+  const dayP=(dt)=>{const k=dateKey(dt),t=totalOn(k);return t?doneOn(k)/t:0;};
   let perfect=0,good=0,partial=0,missed=0,days=0;
   const catDone=sections.map(()=>0),catPoss=sections.map(()=>0);
   for(let m=0;m<12;m++){
@@ -3450,8 +3501,7 @@ function renderYearView(){
       if(p>=1) perfect++; else if(p>=0.7) good++; else if(p>0) partial++; else missed++;
       const dk=dateKey(dt);
       sections.forEach((sec,sid)=>{
-        catPoss[sid]+=sec.habits.length;
-        catDone[sid]+=sec.habits.filter((_,hid)=>ck(sid,hid,dk)).length;
+        const cc=catOn(sec,sid,dk); catPoss[sid]+=cc.total; catDone[sid]+=cc.done;
       });
     }
   }
@@ -3491,7 +3541,7 @@ function renderAnalyticsView(){
   const totalH=sections.reduce((a,s)=>a+s.habits.length,0);
   let totalDone=0;
   let streak=calcStreak();
-  Object.keys(state).forEach(k=>{if(state[k]) totalDone++;});
+  totalDone=allTicks().length;
   const sr=document.getElementById('analytics-stats-row');sr.innerHTML='';
   [['Total Done',totalDone],['Streak',streak+'d'],['Sections',sections.length]].forEach(([l,v])=>{
     sr.innerHTML+=`<div class="stat-card"><div class="stat-val">${v}</div><div class="stat-lbl">${l}</div></div>`;
@@ -3499,10 +3549,9 @@ function renderAnalyticsView(){
 
   // All-time category spider
   const catData=sections.map((sec,sid)=>{
-    const dates=new Set(Object.keys(state).map(k=>k.split('_')[2]).filter(Boolean));
-    const total=dates.size*sec.habits.length;
-    let done=0;
-    dates.forEach(dk=>{sec.habits.forEach((_,hid)=>{if(ck(sid,hid,dk)) done++;});});
+    const dates=new Set(allTicks());
+    let total=0,done=0;
+    dates.forEach(dk=>{const cc=catOn(sec,sid,dk); total+=cc.total; done+=cc.done;});
     return{label:sec.label,icon:sec.icon,color:pc(sec.color),done,total};
   });
   const grand=catData.reduce((a,c)=>a+c.total,0);
@@ -3550,8 +3599,7 @@ function renderBumpChart(containerId, target, daysInMonth){
       for(let d=w.start;d<=w.end;d++){
         const dt=new Date(target.getFullYear(),target.getMonth(),d);
         if(dt>now) break;
-        total+=sec.habits.length;
-        done+=sec.habits.filter((_,hid)=>ck(sid,hid,dateKey(dt))).length;
+        const cc=catOn(sec,sid,dateKey(dt)); total+=cc.total; done+=cc.done;
       }
       return{pct:total?done/total:0};
     });
@@ -3699,7 +3747,7 @@ function calcStreak(){
   if(!totalH) return 0;
   for(let i=0;i<365;i++){
     const dk=dateKey(d);
-    const done=sections.reduce((a,s,sid)=>a+s.habits.filter((_,hid)=>ck(sid,hid,dk)).length,0);
+    const done=doneOn(dk);
     if(done>0) streak++; else if(i>0) break;
     d.setDate(d.getDate()-1);
   }
@@ -3853,8 +3901,15 @@ function renderSchedule(dk){
 function deleteSched(dk,id,e){
   if(e) e.stopPropagation();
   const d=plannerData[dk];
-  if(d){d.schedule=(d.schedule||[]).filter(x=>x.id!==id);savePlanner();renderPlannerView();}
-  showToast('Reminder deleted.');
+  const it=d&&(d.schedule||[]).find(x=>x.id===id);
+  askConfirm({icon:'\uD83D\uDDD1\uFE0F',title:'Delete this reminder?',
+    message:(it&&it.title?'\u201C'+it.title+'\u201D':'This reminder')+' will be removed from your schedule.',
+    confirmText:'Delete',cancelText:'Keep it',danger:true}).then(yes=>{
+    if(!yes) return;
+    const d2=plannerData[dk];
+    if(d2){d2.schedule=(d2.schedule||[]).filter(x=>x.id!==id);savePlanner();renderPlannerView();}
+    showToast('Reminder deleted.');
+  });
 }
 
 /* time picker: hour · minute · AM/PM */
@@ -4249,7 +4304,7 @@ function renderTodos(dk){
   const prioOrder={high:0,med:1,low:2};
   const sorted=[...todos].sort((a,b)=>{
     if(a.checked!==b.checked) return a.checked?1:-1;
-    return (prioOrder[a.priority]||1)-(prioOrder[b.priority]||1);
+    return (prioOrder[a.priority]??1)-(prioOrder[b.priority]??1);
   });
 
   sorted.forEach((todo)=>{
@@ -4285,8 +4340,15 @@ function toggleTodo(dk,id){
 function deleteTodo(dk,id,e){
   e.stopPropagation();
   const data=plannerData[dk];
-  if(data){data.todos=data.todos.filter(t=>t.id!==id);savePlanner();renderPlannerView();}
-  showToast('Task removed.');
+  const it=data&&data.todos.find(t=>t.id===id);
+  askConfirm({icon:'\uD83D\uDDD1\uFE0F',title:'Delete this task?',
+    message:(it&&it.title?'\u201C'+it.title+'\u201D':'This task')+' will be removed. This can\u2019t be undone.',
+    confirmText:'Delete',cancelText:'Keep it',danger:true}).then(yes=>{
+    if(!yes) return;
+    const d2=plannerData[dk];
+    if(d2){d2.todos=d2.todos.filter(t=>t.id!==id);savePlanner();renderPlannerView();}
+    showToast('Task removed.');
+  });
 }
 
 /* ── Modals ── */
@@ -4338,15 +4400,27 @@ document.addEventListener('keydown',e=>{
 /* ── Planner tab cards: preview + expand/collapse animation ── */
 let plKind=null, plBusy=false;
 const PL_META={sched:['⏰','Daily Schedule'],todo:['✦','To-Do List']};
+function fitPv(el){
+  if(!el) return;
+  if(!el._ro&&window.ResizeObserver){ el._ro=new ResizeObserver(function(){fitPv(el);}); el._ro.observe(el); }
+  el.style.minHeight='0'; el.style.overflow='hidden';
+  var steps=[[11,6],[10,4],[9.5,3],[9,2],[8.5,1]];
+  for(var i=0;i<steps.length;i++){
+    el.style.gap=steps[i][1]+'px';
+    el.querySelectorAll('.pv-row').forEach(function(r){r.style.fontSize=steps[i][0]+'px';});
+    if(el.scrollHeight<=el.clientHeight+1) break;
+  }
+}
 function renderPlPreviews(dk){
   const d=plannerData[dk]||{};
   const sc=[...(d.schedule||[])].sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
   const sv=document.getElementById('pv-sched');
-  sv.innerHTML=sc.length?sc.slice(0,3).map(i=>`<div class="pv-row"><b>${i.time?fmtTime(i.time):'Anytime'}</b><span class="t">${esc(i.title)}</span></div>`).join('')+(sc.length>3?`<div class="pv-more">+${sc.length-3} more</div>`:''):'<div class="pv-empty">Nothing planned yet</div>';
+  sv.innerHTML=sc.length?sc.map(i=>`<div class="pv-row"><b>${i.time?fmtTime(i.time):'Anytime'}</b><span class="t">${esc(i.title)}</span></div>`).join(''):'<div class="pv-empty">Nothing planned yet</div>';
   const po={high:0,med:1,low:2};
   const td=[...(d.todos||[])].sort((a,b)=>(a.checked-b.checked)||((po[a.priority]??1)-(po[b.priority]??1)));
   const tv=document.getElementById('pv-todo');
-  tv.innerHTML=td.length?td.slice(0,3).map(t=>`<div class="pv-row${t.checked?' done':''}"><i class="pv-dot ${t.priority==='high'?'hi':t.priority==='low'?'lo':''}"></i><span class="t">${esc(t.title)}</span></div>`).join('')+(td.length>3?`<div class="pv-more">+${td.length-3} more</div>`:''):'<div class="pv-empty">No tasks yet</div>';
+  tv.innerHTML=td.length?td.map(t=>`<div class="pv-row${t.checked?' done':''}"><i class="pv-dot ${t.priority==='high'?'hi':t.priority==='low'?'lo':''}"></i><span class="t">${esc(t.title)}</span></div>`).join(''):'<div class="pv-empty">No tasks yet</div>';
+  fitPv(sv);fitPv(tv);
 }
 function refreshPlHead(){
   if(!plKind) return;
@@ -4472,19 +4546,32 @@ init();
   full.querySelector('#nf-back').addEventListener('click',closeNote);
   full.querySelector('#nf-del').addEventListener('click',function(){
     if(!cur) return;
-    if((cur.title||cur.body) && !window.confirm('Delete this note?')) return;
-    var id=cur.id; cur=null; notes=notes.filter(function(x){return x.id!==id;}); save();
-    full.classList.remove('open'); render();
+    var n=cur;
+    function go(){
+      notes=notes.filter(function(x){return x.id!==n.id;}); save(); cur=null;
+      full.classList.remove('open'); render();
+    }
+    if(!(n.title||n.body)){ go(); return; }
+    askConfirm({icon:'\uD83D\uDDD1\uFE0F',title:'Delete this note?',
+      message:(n.title?'\u201C'+n.title+'\u201D':'This note')+' will be removed. This can\u2019t be undone.',
+      confirmText:'Delete',cancelText:'Keep it',danger:true}).then(function(yes){ if(yes&&cur===n) go(); });
   });
+  window.__closeNote=function(){ if(full.classList.contains('open')){ closeNote(); return true; } return false; };
+  var DOTS=['var(--accent)','var(--accent2)','var(--accent3)'];
   function card(n){
     var c=document.createElement('div'); c.className='note-card'; c.setAttribute('role','button');
+    var h=0,k=String(n.id); for(var i=0;i<k.length;i++) h+=k.charCodeAt(i);
+    var dot=document.createElement('i'); dot.className='nc-dot'; dot.style.background=DOTS[h%3];
+    var m=document.createElement('div'); m.className='nc-main';
     var t=document.createElement('div'); t.className='nc-title'+(n.title?'':' ph'); t.textContent=n.title||'Untitled';
-    var b=document.createElement('div'); b.className='nc-body'+(n.body?'':' ph'); b.textContent=n.body||'No text';
-    var dt=document.createElement('div'); dt.className='note-date'; dt.textContent=fmt(n.ts);
-    c.appendChild(t); c.appendChild(b); c.appendChild(dt);
+    var b=document.createElement('div'); b.className='nc-body'+(n.body?'':' ph'); b.textContent=(n.body||'No text').replace(/\s+/g,' ');
+    m.appendChild(t); m.appendChild(b);
+    var dt=document.createElement('div'); dt.className='note-date'; dt.textContent=fmtShort(n.ts);
+    c.appendChild(dot); c.appendChild(m); c.appendChild(dt);
     c.addEventListener('click',function(){ openNote(n); });
     return c;
   }
+  function fmtShort(ts){ try{ return new Date(ts).toLocaleDateString(undefined,{day:'numeric',month:'short'}); }catch(_){ return ''; } }
   function render(){
     list.textContent='';
     var s=q.trim().toLowerCase();
@@ -4601,7 +4688,7 @@ init();
   var SK='levelupSession';
   var SB_URL='https://riekuhlhcdqrqvjymdvu.supabase.co';
   var SB_KEY='sb_publishable_m35qOZ2RKMIBROIBZ0iSng_JI4uBN8n'; // publishable key: safe to ship in the page
-  var NAMES=['chiefRoutineV3','chiefSectionsV3','chiefPlannerV1','chiefNotesV1'];
+  var NAMES=['chiefRoutineV3','chiefSectionsV3','chiefPlannerV1','chiefNotesV1','chiefLayoutHistV1'];
   var $=function(i){return document.getElementById(i)};
   var login=$('login'),mode='in',busy=false,sb=null,uid=null,dirty=false,timers={};
   var fromEmail=/type=signup/.test(location.hash+location.search); // opened from the confirmation e-mail
@@ -5094,8 +5181,8 @@ init();
   });
   function stats(){
     var tot=sections.reduce(function(a,s){return a+s.habits.length;},0), done=0, perfect=0, byDate={};
-    Object.keys(state).forEach(function(k){ if(!state[k]) return; done++; var dk=k.split('_')[2]; if(dk) byDate[dk]=(byDate[dk]||0)+1; });
-    Object.keys(byDate).forEach(function(dk){ if(tot>0&&byDate[dk]>=tot) perfect++; });
+    allTicks().forEach(function(dk){ done++; if(dk) byDate[dk]=(byDate[dk]||0)+1; });
+    Object.keys(byDate).forEach(function(dk){ if(totalOn(dk)>0&&byDate[dk]>=totalOn(dk)) perfect++; });
     var best=0,run=0,ds=Object.keys(byDate).sort(),prev=null;
     ds.forEach(function(dk){ var d=new Date(dk+'T00:00:00'); if(prev&&Math.round((d-prev)/864e5)===1) run++; else run=1; if(run>best) best=run; prev=d; });
     return {done:done,perfect:perfect,streak:calcStreak(),best:Math.max(best,calcStreak()),days:ds.length,sections:sections.length};
@@ -5373,6 +5460,22 @@ html.kb-typing .hero,html.kb-typing .prog-pin,html.kb-typing .sticky-top,html.kb
       if(o==='notes_new') setTimeout(function(){var b=document.getElementById('notes-add'); if(b) b.click();},250);
     }catch(_){}
   }
+  function themeSnap(){
+    var out={}, keys={bg:'--bg',surface:'--surface',surface2:'--surface2',text:'--text',muted:'--muted',accent:'--accent',border:'--border'};
+    try{
+      var p=document.createElement('i'); p.style.cssText='position:absolute;width:0;height:0;visibility:hidden'; document.body.appendChild(p);
+      Object.keys(keys).forEach(function(k){
+        p.style.color=''; p.style.color='var('+keys[k]+')';
+        var cs=getComputedStyle(p).color, m=cs.match(/[\d.]+/g); if(!m||m.length<3) return;
+        var f=/^color\(/.test(cs)?255:1;
+        var r=Math.round(parseFloat(m[0])*f), g=Math.round(parseFloat(m[1])*f), b=Math.round(parseFloat(m[2])*f);
+        var a=m.length>3?Math.round(parseFloat(m[3])*255):255;
+        out[k]=((a<<24)|(r<<16)|(g<<8)|b)|0;
+      });
+      p.remove();
+    }catch(_){}
+    return out;
+  }
   function snap(){
     var dk=dateKey(new Date()), all=[], done=0;
     sections.forEach(function(s,sid){(s.habits||[]).forEach(function(h,hid){
@@ -5388,7 +5491,7 @@ html.kb-typing .hero,html.kb-typing .prog-pin,html.kb-typing .sticky-top,html.kb
     try{(((plannerData[dk]||{}).todos)||[]).forEach(function(t){
       todos.push({id:String(t.id),t:String(t.title||'').slice(0,80),d:!!t.checked,d0:!!t.checked,p:t.priority||'med'});
     });}catch(_){}
-    return {dk:dk,tdk:dk,total:all.length,done:done,streak:calcStreak(),routine:all.slice(0,80),notes:notes,todos:todos.slice(0,80)};
+    return {theme:themeSnap(),dk:dk,tdk:dk,total:all.length,done:done,streak:calcStreak(),routine:all.slice(0,80),notes:notes,todos:todos.slice(0,80)};
   }
   function push(force,ack){
     try{
@@ -5406,9 +5509,9 @@ html.kb-typing .hero,html.kb-typing .prog-pin,html.kb-typing .sticky-top,html.kb
       /* 1. habits ticked on the routine widget */
       if(dk&&editStatus(dk)==='ok'){
         (r.routine||[]).forEach(function(it){
-          if(typeof it.s==='number'&&!!it.d!==!!it.d0&&sections[it.s]){ state[it.s+'_'+it.h+'_'+dk]=!!it.d; redraw=true; }
+          if(typeof it.s==='number'&&!!it.d!==!!it.d0&&sections[it.s]){ stateFor(dk)[it.s+'_'+it.h+'_'+dk]=!!it.d; redraw=true; }
         });
-        if(redraw) save();
+        if(redraw){ save(); saveHist(); }
       }
       /* 2. things typed on the widgets (each one only once) */
       var done=appliedGet(), tmp={};
@@ -5488,6 +5591,23 @@ html.kb-typing .hero,html.kb-typing .prog-pin,html.kb-typing .sticky-top,html.kb
     if(el){el.classList.remove('sw-l','sw-r'); void el.offsetWidth; el.classList.add(dx<0?'sw-l':'sw-r');}
   },{passive:true});
 })();
+</script>
+<script>
+/* Android back button: close the top-most thing first, only leave the app from the home screen */
+window.__sprintlyBack=function(){
+  try{
+    var cf=document.querySelector('.cf-overlay.show .cf-btn.cancel'); if(cf){cf.click();return true;}
+    if(window.__closeNote&&window.__closeNote()) return true;
+    var sm=document.getElementById('sched-modal'); if(sm&&sm.classList.contains('open')){closeSchedModal();return true;}
+    var tm=document.getElementById('todo-modal'); if(tm&&tm.classList.contains('open')){closeTodoModal();return true;}
+    if(typeof plKind!=='undefined'&&plKind){closePlTab();return true;}
+    var any=document.querySelector('.modal-overlay.open,.sheet.open,.overlay.open');
+    if(any){any.classList.remove('open');return true;}
+    var home=document.getElementById('nav-period');
+    if(home&&!home.classList.contains('active')&&typeof switchView==='function'){switchView('day');return true;}
+  }catch(e){}
+  return false;
+};
 </script>
 </body>
 </html>

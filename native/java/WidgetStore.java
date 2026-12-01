@@ -23,6 +23,16 @@ public final class WidgetStore {
 
     static int num(Context c, String key) { return p(c).getInt(key, 0); }
 
+    /** One colour of the app's current theme (ARGB int), or def before the app has sent one. */
+    static int col(Context c, String key, int def) {
+        try {
+            JSONObject t = new JSONObject(p(c).getString("theme", "{}"));
+            return t.has(key) ? (int) t.getLong(key) : def;
+        } catch (Exception e) { return def; }
+    }
+
+    public static void saveTheme(Context c, String json) { p(c).edit().putString("theme", json).apply(); }
+
     static boolean synced(Context c) { return p(c).getBoolean("synced", false); }
 
     /** Remember where a widget tap wants the app to go ("notes", "notes_new", "todo"). */

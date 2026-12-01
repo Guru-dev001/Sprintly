@@ -53,6 +53,7 @@ public class RoutineWidget extends AppWidgetProvider {
     static RemoteViews build(Context c) {
         RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.widget_routine);
         fillHeader(rv, c);
+        WTheme.routine(rv, c);
         rv.setRemoteAdapter(R.id.rlist, new Intent(c, RoutineWidgetService.class));
         rv.setEmptyView(R.id.rlist, R.id.rempty);
         rv.setTextViewText(R.id.rempty, WidgetStore.synced(c) ? "No habits yet" : "Open Sprintly once to load your routine");
@@ -86,9 +87,9 @@ public class RoutineWidget extends AppWidgetProvider {
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(w);
         p.setStrokeCap(Paint.Cap.ROUND);
-        p.setColor(0xFF243044);
+        p.setColor((WTheme.muted(c) & 0x00FFFFFF) | 0x44000000);
         cv.drawArc(r, 0f, 360f, false, p);
-        p.setColor(0xFFE8702A);
+        p.setColor(WTheme.accent(c));
         if (pct > 0) cv.drawArc(r, -90f, 360f * pct / 100f, false, p);
         return b;
     }

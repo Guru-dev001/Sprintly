@@ -36,8 +36,9 @@ public class RoutineWidgetService extends RemoteViewsService {
             SpannableString s = new SpannableString(o == null ? "" : o.optString("t"));
             if (d && s.length() > 0) s.setSpan(new StrikethroughSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             rv.setTextViewText(R.id.r_text, s);
-            rv.setTextColor(R.id.r_text, d ? 0xFF8E99AB : 0xFFF3EEE6);
-            rv.setImageViewResource(R.id.r_box, d ? R.drawable.ic_check_on : R.drawable.ic_check_off);
+            rv.setTextColor(R.id.r_text, d ? WTheme.muted(c) : WTheme.text(c));
+            rv.setInt(R.id.item_bg, "setColorFilter", WTheme.row(c));
+            WTheme.box(rv, c, R.id.r_box, R.id.r_tick, d);
             Intent fill = new Intent();
             fill.putExtra("i", pos);
             rv.setOnClickFillInIntent(R.id.r_root, fill);
