@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sprintly">
@@ -5418,20 +5418,24 @@ init();
 })();
 </script>
 <script>
-/* mark the page while the soft keyboard is up (viewport much shorter than at load) so the bar can't ride above it */
-(function(){var H=Math.max(window.innerHeight,screen.height*0.6);
-  function chk(){var open=window.innerHeight<H*0.78&&(/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'')||(document.activeElement||{}).isContentEditable===true);document.documentElement.classList.toggle('kb-open',open);}
-  var nav=null,W=window.innerWidth,B=null;
-  function pin(){nav=nav||document.getElementById('bnav');if(!nav)return;
-    if(B===null){B=parseFloat(getComputedStyle(nav).bottom)||12;}
-    if(window.innerWidth!==W){W=window.innerWidth;H=window.innerHeight;}   /* rotated */
-    if(window.innerHeight>=H*0.9){H=Math.max(H,window.innerHeight);}
-    nav.style.setProperty('bottom','auto','important');
-    nav.style.setProperty('top',(H-B-nav.offsetHeight)+'px','important');}
-  if(window.visualViewport)window.visualViewport.addEventListener('resize',function(){chk();});
-  window.addEventListener('load',function(){setTimeout(pin,300);});
-  document.addEventListener('DOMContentLoaded',function(){setTimeout(pin,300);});
-  window.addEventListener('resize',function(){H=Math.max(H,window.innerHeight);chk();pin();});document.addEventListener('focusout',function(){setTimeout(chk,50);});})();
+/* mark the page while the soft keyboard is up so the bar can't ride above it.
+   The navbar is positioned by CSS only (bottom + safe-area); it is never pinned with pixel values,
+   so a changing window height can never push it off-screen. */
+(function(){var H=Math.max(window.innerHeight,screen.height*0.6), W=window.innerWidth;
+  function chk(){
+    if(window.innerWidth!==W){W=window.innerWidth;H=window.innerHeight;}            /* rotated */
+    if(window.innerHeight>=H*0.9){H=window.innerHeight;}                            /* follow the real height (no sticky max) */
+    var a=document.activeElement||{};
+    var open=window.innerHeight<H*0.78&&(/INPUT|TEXTAREA/.test(a.tagName||'')||a.isContentEditable===true);
+    document.documentElement.classList.toggle('kb-open',open);}
+  function clean(){var n=document.getElementById('bnav');if(n){n.style.removeProperty('top');n.style.removeProperty('bottom');}}
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',chk);
+  window.addEventListener('resize',function(){chk();clean();});
+  window.addEventListener('load',clean);
+  document.addEventListener('focusout',function(){setTimeout(function(){chk();clean();
+    /* keyboard closed: drop any leftover pan/scroll offset so the fixed bars sit back at the screen edges */
+    if(!document.documentElement.classList.contains('kb-open')){document.documentElement.scrollLeft=0;document.body.scrollLeft=0;}},60);});
+})();
 </script>
 <script id="date-card-flip">
 /* Card flip: pills turn edge-on (rotateY 0→90°) as they approach the Today button */
@@ -5725,6 +5729,39 @@ window.__sprintlyBack=function(){
   }catch(e){}
   return false;
 };
+</script>
+<style id="v33-fullscreen">
+/* ═══ v33: fill the whole phone screen; navbar is always inside the visible area ═══ */
+html{height:100%;min-height:100%;background:var(--bg);-webkit-text-size-adjust:100%;}
+body{min-height:100vh;min-height:100dvh;background:var(--bg);overflow-x:hidden;}
+/* the navbar is positioned from the bottom edge only (no JS pixel offsets) */
+.bnav{top:auto !important;bottom:max(12px,env(safe-area-inset-bottom,0px)) !important;}
+.quick-add{top:auto !important;}
+/* pop-ups / sheets cover the full screen and use the real (dynamic) height */
+.add-modal-overlay,.event-modal-overlay{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100vh;height:100dvh;}
+.add-modal,.event-modal{max-height:92vh;max-height:92dvh;}
+html.kb-up .add-modal,html.kb-up .event-modal{max-height:100% !important;}
+.note-full,#login{height:100vh;height:100dvh;}
+.tp-card{max-height:calc(100dvh - 48px);}
+</style>
+<script id="v33-native-bars">
+/* Android app: colour the status bar + navigation bar like the page (follows light/dark) */
+(function(){
+  function go(){
+    try{
+      var C=window.Capacitor; if(!C||!(C.isNativePlatform&&C.isNativePlatform())) return;
+      var P=(C.Plugins&&C.Plugins.SprintlyWidgets)||(C.registerPlugin&&C.registerPlugin('SprintlyWidgets')); if(!P||!P.setBars) return;
+      var light=document.documentElement.getAttribute('data-theme')!=='dark';
+      var bg=getComputedStyle(document.body).backgroundColor||'';
+      var m=bg.match(/\d+/g), hex=light?'#F6EEDB':'#11161F';
+      if(m&&m.length>=3&&!(m.length>3&&+m[3]===0)) hex='#'+m.slice(0,3).map(function(n){return ('0'+(+n).toString(16)).slice(-2);}).join('');
+      P.setBars({color:hex,light:light});
+    }catch(e){}
+  }
+  new MutationObserver(function(){setTimeout(go,450);}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  window.addEventListener('load',function(){setTimeout(go,300);setTimeout(go,1500);});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(go,200);});
+})();
 </script>
 </body>
 </html>

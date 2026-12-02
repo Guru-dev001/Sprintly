@@ -1,5 +1,9 @@
 package com.sprintly.app;
 
+import android.graphics.Color;
+import android.view.Window;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -31,5 +35,26 @@ public class SprintlyWidgetsPlugin extends Plugin {
         } catch (Exception e) {
             call.reject("pull failed");
         }
+    }
+
+    /** Paint the status bar, navigation bar and window with the app colour so no strip shows at top/bottom. */
+    @PluginMethod
+    public void setBars(PluginCall call) {
+        final String hex = call.getString("color", "#F6EEDB");
+        final boolean light = call.getBoolean("light", true);   // light app theme -> dark icons
+        getActivity().runOnUiThread(() -> {
+            try {
+                int c = Color.parseColor(hex);
+                Window w = getActivity().getWindow();
+                w.setStatusBarColor(c);
+                w.setNavigationBarColor(c);
+                w.getDecorView().setBackgroundColor(c);
+                WindowInsetsControllerCompat ic = WindowCompat.getInsetsController(w, w.getDecorView());
+                ic.setAppearanceLightStatusBars(light);
+                ic.setAppearanceLightNavigationBars(light);
+                if (getBridge() != null && getBridge().getWebView() != null) getBridge().getWebView().setBackgroundColor(c);
+            } catch (Exception ignored) { }
+        });
+        call.resolve();
     }
 }
