@@ -5,6 +5,8 @@
     <FrameLayout android:layout_width="match_parent" android:layout_height="32dp">
         <ImageView android:id="@+id/item_bg" android:layout_width="match_parent" android:layout_height="match_parent"
             android:scaleType="fitXY" android:src="@drawable/widget_row_fill" android:contentDescription="@null" />
+        <ImageView android:id="@+id/item_line" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:scaleType="fitXY" android:src="@drawable/widget_row_line" android:contentDescription="@null" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
             android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="10dp" android:paddingEnd="8dp">
         <FrameLayout android:layout_width="18dp" android:layout_height="18dp">

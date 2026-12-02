@@ -51,6 +51,24 @@ public class QuickAddActivity extends Activity {
                 return false;
             }
         });
+        applyTheme(title, input, body);
         input.requestFocus();
+    }
+
+    /** Pop-up uses the same colours, outline and hard shadow as the app's current theme. */
+    private void applyTheme(TextView title, EditText input, EditText body) {
+        int sh = Math.round(WTheme.dp(this, 3));
+        View card = findViewById(R.id.qa_card);
+        card.setBackground(WTheme.popCard(this));
+        card.setPadding(card.getPaddingLeft(), card.getPaddingTop(), card.getPaddingRight() + sh, card.getPaddingBottom() + sh);
+        title.setTextColor(WTheme.text(this));
+        input.setBackground(WTheme.field(this)); body.setBackground(WTheme.field(this));
+        input.setTextColor(WTheme.text(this)); body.setTextColor(WTheme.text(this));
+        input.setHintTextColor(WTheme.muted(this)); body.setHintTextColor(WTheme.muted(this));
+        TextView cancel = (TextView) findViewById(R.id.qa_cancel);
+        cancel.setTextColor(WTheme.muted(this));
+        TextView add = (TextView) findViewById(R.id.qa_add);
+        add.setBackground(WTheme.button(this));
+        add.setTextColor(WTheme.onFill(this));
     }
 }

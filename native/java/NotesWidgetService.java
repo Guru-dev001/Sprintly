@@ -30,7 +30,7 @@ public class NotesWidgetService extends RemoteViewsService {
             RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.widget_note_item);
             JSONObject o = a.optJSONObject(pos);
             String t = o == null ? "" : o.optString("t"), b = o == null ? "" : o.optString("b");
-            rv.setInt(R.id.item_bg, "setColorFilter", WTheme.row(c));
+            WTheme.rowCard(rv, c);
             rv.setTextColor(R.id.item_title, WTheme.text(c));
             rv.setTextColor(R.id.item_body, WTheme.muted(c));
             rv.setTextViewText(R.id.item_title, t.isEmpty() ? "Untitled" : t);

@@ -1141,7 +1141,7 @@ html[data-theme="light"]{
 html[data-theme="dark"]{
   color-scheme:dark;
   --bg:#11161F; --surface:#1A212D; --surface2:#242C3B; --surface-hi:#1A212D;
-  --ink:rgba(246,238,219,.88); --shc:rgba(246,238,219,.26); --border:rgba(246,238,219,.14); --line:rgba(246,238,219,.12);
+  --ink:#3B4A63; --shc:#080C12; --border:rgba(59,74,99,.6); --line:rgba(59,74,99,.5);
   --text:#F6EEDB; --muted:#9AA1AE;
   --accent:#FF6B5C; --accent2:#2DBE82; --accent3:#2DBE82;
   --fill:#DE3C31; --on-fill:#FFFFFF; --navy:#F6EEDB; --on-navy:#151D28;
@@ -1248,6 +1248,10 @@ html[data-theme] .prog-sub{font-size:12.5px;font-weight:600;color:var(--text);ma
 html[data-theme] .appreciation{margin:12px 14px 6px;padding:10px 14px 10px 8px;gap:4px;border-radius:22px;}
 html[data-theme] .appr-mascot{--mascot-stage:#F1E6D0;width:86px;height:86px;margin:-14px -2px -14px -10px;}
 html[data-theme="dark"] .appr-mascot{--mascot-stage:#2B3445;}
+/* v28 dark theme per reference: slate #3B4A63 outlines + near-black hard shadow; glyphs that used ink stay readable */
+html[data-theme="dark"] .set-row .s-ic,html[data-theme="dark"] .ach .a-ic{color:var(--text);}
+html[data-theme="dark"] #sections .sec-ring .rp,html[data-theme="dark"] #sections .sec-ring.full .rp{stroke:var(--text);}
+html[data-theme="dark"] .sd-grab{background:var(--muted);}
 html[data-theme] .appr-text{align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-left:2px solid var(--ink);padding-left:13px;margin-left:4px;}
 html[data-theme] .appr-title{font-size:17px;font-weight:900;letter-spacing:-.01em;color:var(--accent);}
 html[data-theme] .appr-sub{font-size:12.5px;font-weight:500;color:var(--muted);margin-top:3px;}
@@ -5461,7 +5465,7 @@ html.kb-typing .hero,html.kb-typing .prog-pin,html.kb-typing .sticky-top,html.kb
     }catch(_){}
   }
   function themeSnap(){
-    var out={}, keys={bg:'--bg',surface:'--surface',surface2:'--surface2',text:'--text',muted:'--muted',accent:'--accent',border:'--border'};
+    var out={}, keys={bg:'--bg',surface:'--surface',surface2:'--surface2',text:'--text',muted:'--muted',accent:'--accent',border:'--border',ink:'--ink',shc:'--shc',fill:'--fill',onfill:'--on-fill'};
     try{
       var p=document.createElement('i'); p.style.cssText='position:absolute;width:0;height:0;visibility:hidden'; document.body.appendChild(p);
       Object.keys(keys).forEach(function(k){
@@ -5548,6 +5552,7 @@ html.kb-typing .hero,html.kb-typing .prog-pin,html.kb-typing .sticky-top,html.kb
   function comeBack(){ ready=false; pull().then(function(){ready=true;return push(false);}); }
   pull().then(function(){ready=true;});
   setInterval(function(){if(ready&&!document.hidden)push(false);},3000);
+  try{ new MutationObserver(function(){ setTimeout(function(){ if(ready) push(false); },700); }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']}); }catch(_){}
   document.addEventListener('visibilitychange',function(){
     if(document.hidden){if(ready)push(false);} else comeBack();
   });

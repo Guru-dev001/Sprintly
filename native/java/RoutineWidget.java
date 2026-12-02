@@ -89,7 +89,7 @@ public class RoutineWidget extends AppWidgetProvider {
         p.setStrokeCap(Paint.Cap.ROUND);
         p.setColor((WTheme.muted(c) & 0x00FFFFFF) | 0x44000000);
         cv.drawArc(r, 0f, 360f, false, p);
-        p.setColor(WTheme.accent(c));
+        p.setColor(WTheme.fill(c));
         if (pct > 0) cv.drawArc(r, -90f, 360f * pct / 100f, false, p);
         return b;
     }

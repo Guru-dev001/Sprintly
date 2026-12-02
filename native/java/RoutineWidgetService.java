@@ -37,7 +37,7 @@ public class RoutineWidgetService extends RemoteViewsService {
             if (d && s.length() > 0) s.setSpan(new StrikethroughSpan(), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             rv.setTextViewText(R.id.r_text, s);
             rv.setTextColor(R.id.r_text, d ? WTheme.muted(c) : WTheme.text(c));
-            rv.setInt(R.id.item_bg, "setColorFilter", WTheme.row(c));
+            WTheme.rowCard(rv, c);
             WTheme.box(rv, c, R.id.r_box, R.id.r_tick, d);
             Intent fill = new Intent();
             fill.putExtra("i", pos);

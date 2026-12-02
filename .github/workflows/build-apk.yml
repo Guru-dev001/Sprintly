@@ -1,4 +1,4 @@
-# Builds the Sprintly Android update (v19 app + home-screen widgets) and signs it with YOUR release key.
+# Builds the Sprintly Android update (v28: app + themed home-screen widgets) and signs it with YOUR release key.
 # Runs on every push to main, or manually: Actions > "Build Android APK" > Run workflow.
 # Download the result from the run page: Artifacts > Sprintly-apk  (file: Sprintly-update.apk)
 # Needs two repo secrets - see README.md: SIGNING_KEYSTORE_BASE64 and SIGNING_KEYSTORE_PASSWORD
@@ -57,8 +57,9 @@ jobs:
           sed -i 's/#FFFFFF/#2A3646/I' "$A/res/values/ic_launcher_background.xml"
           # widget receivers + notification permissions
           python3 "$GITHUB_WORKSPACE/native/patch_manifest.py" "$A/AndroidManifest.xml"
-          # version must be higher than the installed v19 (versionCode 19)
-          sed -i "s/versionCode 1\$/versionCode $((100 + GITHUB_RUN_NUMBER))/; s/versionName \"1.0\"/versionName \"1.3.$GITHUB_RUN_NUMBER\"/" android/app/build.gradle
+          # version must be higher than the installed build
+          VC=$(( $(date +%s) / 60 ))   # minutes since 1970: always higher than any earlier build, so it updates in place
+          sed -i "s/versionCode 1\$/versionCode $VC/; s/versionName \"1.0\"/versionName \"1.4.$GITHUB_RUN_NUMBER\"/" android/app/build.gradle
           grep -n "versionCode\|versionName" android/app/build.gradle
 
       - name: Build release APK
