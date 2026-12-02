@@ -60,6 +60,8 @@ jobs:
           # launcher icons (the ones shipped in v19)
           cp -r "$GITHUB_WORKSPACE"/native/launcher/. "$A/res/"
           sed -i 's/#FFFFFF/#2A3646/I' "$A/res/values/ic_launcher_background.xml"
+          # Google sign-in plugin also looks for the web client id as an Android string
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="server_client_id">%s</string>\n</resources>\n' "$GOOGLE_WEB_CLIENT_ID" > "$A/res/values/google_auth_strings.xml"
           # widget receivers + notification permissions
           python3 "$GITHUB_WORKSPACE/native/patch_manifest.py" "$A/AndroidManifest.xml"
           # version must be higher than the installed build
