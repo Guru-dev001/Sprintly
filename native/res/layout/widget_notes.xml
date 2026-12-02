@@ -1,17 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent">
-    <ImageView android:id="@+id/wsh" android:layout_width="match_parent" android:layout_height="match_parent"
-        android:layout_marginStart="3dp" android:layout_marginTop="3dp"
-        android:scaleType="fitXY" android:src="@drawable/widget_bg_fill" android:contentDescription="@null" />
     <ImageView android:id="@+id/wbg" android:layout_width="match_parent" android:layout_height="match_parent"
-        android:layout_marginEnd="3dp" android:layout_marginBottom="3dp"
         android:scaleType="fitXY" android:src="@drawable/widget_bg_fill" android:contentDescription="@null" />
-    <ImageView android:id="@+id/wline" android:layout_width="match_parent" android:layout_height="match_parent"
-        android:layout_marginEnd="3dp" android:layout_marginBottom="3dp"
-        android:scaleType="fitXY" android:src="@drawable/widget_bg_line" android:contentDescription="@null" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
-        android:layout_marginEnd="3dp" android:layout_marginBottom="3dp"
         android:orientation="vertical" android:padding="12dp">
         <LinearLayout android:id="@+id/ntitle" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:gravity="center_vertical" android:orientation="horizontal">

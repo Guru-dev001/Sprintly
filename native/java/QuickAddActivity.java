@@ -55,12 +55,9 @@ public class QuickAddActivity extends Activity {
         input.requestFocus();
     }
 
-    /** Pop-up uses the same colours, outline and hard shadow as the app's current theme. */
+    /** Pop-up follows the phone's light / dark theme like the widgets. */
     private void applyTheme(TextView title, EditText input, EditText body) {
-        int sh = Math.round(WTheme.dp(this, 3));
-        View card = findViewById(R.id.qa_card);
-        card.setBackground(WTheme.popCard(this));
-        card.setPadding(card.getPaddingLeft(), card.getPaddingTop(), card.getPaddingRight() + sh, card.getPaddingBottom() + sh);
+        findViewById(R.id.qa_card).setBackground(WTheme.popCard(this));
         title.setTextColor(WTheme.text(this));
         input.setBackground(WTheme.field(this)); body.setBackground(WTheme.field(this));
         input.setTextColor(WTheme.text(this)); body.setTextColor(WTheme.text(this));

@@ -1248,6 +1248,14 @@ html[data-theme] .prog-sub{font-size:12.5px;font-weight:600;color:var(--text);ma
 html[data-theme] .appreciation{margin:12px 14px 6px;padding:10px 14px 10px 8px;gap:4px;border-radius:22px;}
 html[data-theme] .appr-mascot{--mascot-stage:#F1E6D0;width:86px;height:86px;margin:-14px -2px -14px -10px;}
 html[data-theme="dark"] .appr-mascot{--mascot-stage:#2B3445;}
+/* Google sign-in button (v28) */
+.lg-google{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:13px;border-radius:12px;border:1px solid var(--border);background:#fff;color:#1f1f1f;font:800 15px 'Figtree',sans-serif;cursor:pointer;transition:transform .12s,box-shadow .12s;}
+.lg-google:active{transform:scale(.98);}
+.lg-google:disabled{opacity:.6;cursor:default;}
+html[data-theme] .lg-google{border:2px solid var(--ink);box-shadow:3px 3px 0 var(--shc);}
+html[data-theme] .lg-google:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shc);}
+.lg-google:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
 /* v28 dark theme per reference: slate #3B4A63 outlines + near-black hard shadow; glyphs that used ink stay readable */
 html[data-theme="dark"] .set-row .s-ic,html[data-theme="dark"] .ach .a-ic{color:var(--text);}
 html[data-theme="dark"] #sections .sec-ring .rp,html[data-theme="dark"] #sections .sec-ring.full .rp{stroke:var(--text);}
@@ -1917,6 +1925,8 @@ html[data-theme] .habit-item{padding-left:25.5px;gap:24px;}
     <div class="lg-err" id="lg-err" role="alert"></div>
     <div class="lg-resend" id="lg-resend-wrap" hidden style="display:none"><button type="button" id="lg-resend">Resend confirmation email</button></div>
     <button class="lg-btn" id="lg-submit" type="submit">Sign in</button>
+    <div class="lg-or" id="lg-or-g">or</div>
+    <button class="lg-google" id="lg-google" type="button"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C1 16.4 0 20.1 0 24s1 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span>Continue with Google</span></button>
     <div class="lg-or" id="lg-or">or</div>
     <button class="lg-ghost" id="lg-guest" type="button">Continue as guest</button>
     <div class="lg-switch" id="lg-switch"><span id="lg-switch-txt">New here?</span> <button type="button" id="lg-switch-btn">Create account</button></div>
@@ -4695,7 +4705,7 @@ init();
   var NAMES=['chiefRoutineV3','chiefSectionsV3','chiefPlannerV1','chiefNotesV1','chiefLayoutHistV1'];
   var $=function(i){return document.getElementById(i)};
   var login=$('login'),mode='in',busy=false,sb=null,uid=null,dirty=false,timers={};
-  var fromEmail=/type=signup/.test(location.hash+location.search); // opened from the confirmation e-mail
+  var fromEmail=/type=signup|access_token=|[?&]code=/.test(location.hash+location.search); // opened from the confirmation e-mail
   try{sb=window.supabase.createClient(SB_URL,SB_KEY);}catch(e){}
   try{localStorage.removeItem('levelupAccounts');}catch(e){} // old on-device password hashes, no longer used
   function get(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
@@ -4814,7 +4824,7 @@ init();
     show($('lg-name-wrap'),up);
     show($('lg-email-wrap'),!rs);
     show($('lg-forgot-wrap'),m==='in');
-    show($('lg-or'),!rs);show($('lg-guest'),!rs);show($('lg-switch'),!rs);show($('lg-resend-wrap'),false);
+    show($('lg-or'),!rs);show($('lg-or-g'),!rs);show($('lg-google'),!rs);show($('lg-guest'),!rs);show($('lg-switch'),!rs);show($('lg-resend-wrap'),false);
     $('lg-title').firstChild.textContent=rs?'Set a new password, ':up?'Create your account, ':'Welcome back, ';
     $('lg-sub').textContent=rs?'Choose a new password for your account.':up?'Start tracking habits and earn your first level.':'Sign in to continue levelling up.';
     $('lg-submit').textContent=rs?'Update password':up?'Create account':'Sign in';
@@ -4907,6 +4917,39 @@ init();
       var msg='Connected to Supabase. Email login: '+(em?'ON':'OFF')+'. New sign-ups: '+(j.disable_signup?'OFF':'ON')+'. Email confirmation: '+(j.mailer_autoconfirm?'not required':'REQUIRED (new users must click an email link first)')+'.';
       (em&&!j.disable_signup?ok:fail)(msg);
     }).catch(function(e){fail('Could not reach Supabase: '+(e&&e.message||e)+'. Check your internet, VPN or ad-blocker.');});
+  };
+  /* Google sign-in: native account picker in the Android app (idToken -> Supabase), browser redirect on the web */
+  $('lg-google').onclick=function(){
+    if(busy)return;
+    if(!sb)return fail('Can’t reach the login service. Check your connection and refresh.');
+    var C=window.Capacitor,native=!!(C&&C.isNativePlatform&&C.isNativePlatform());
+    var btn=$('lg-google');
+    function done(){busy=false;btn.disabled=false;}
+    function problem(e){
+      done();var m=(e&&(e.message||e.error||e.errorMessage))||String(e||'');
+      if(/cancel|12501|12500|popup_closed|user_cancel/i.test(m+' '+((e&&e.code)||'')))return fail('');
+      if(/nonce/i.test(m))return fail('Google sign-in is almost ready: in Supabase > Authentication > Providers > Google, switch on “Skip nonce checks”.');
+      if(/provider.*not enabled|unsupported provider/i.test(m))return fail('Google sign-in is switched off in your Supabase project (Authentication > Providers > Google).');
+      fail('Google sign-in failed: '+m);
+    }
+    busy=true;btn.disabled=true;fail('');
+    if(native){
+      var P=C.Plugins&&C.Plugins.GoogleAuth;
+      if(!P&&typeof C.registerPlugin==='function'){try{P=C.registerPlugin('GoogleAuth');}catch(e){}}
+      if(!P){done();return fail('Google sign-in is not built into this app version yet. Install the latest update.');}
+      return Promise.resolve(P.signIn()).then(function(g){
+        var tok=g&&g.authentication&&g.authentication.idToken;
+        if(!tok)throw {message:'Google did not return a sign-in token.'};
+        return sb.auth.signInWithIdToken({provider:'google',token:tok});
+      }).then(function(r){
+        if(r.error)throw r.error;
+        var u=r.data.user,m=u.user_metadata||{};
+        done();return finish(u,m.name||m.full_name);
+      }).catch(problem);
+    }
+    Promise.resolve(sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}})).then(function(r){
+      if(r&&r.error)throw r.error;
+    }).catch(problem);
   };
   $('lg-eye').onclick=function(){var p=$('lg-pass'),show=p.type==='password';p.type=show?'text':'password';this.textContent=show?'Hide':'Show';this.setAttribute('aria-label',show?'Hide password':'Show password');};
   $('lg-guest').onclick=function(){var g={guest:true,name:'Chief'};try{sessionStorage.setItem(SK,JSON.stringify(g));}catch(e){}if(window.luWelcome)window.luWelcome('Chief');applyUser(g);login.classList.add('hide');setTimeout(function(){location.reload();},150);};

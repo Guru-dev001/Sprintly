@@ -20,5 +20,15 @@ This repo contains the Sprintly v28 app (dark theme per your reference) plus thr
 Long-press the home screen > Widgets > Sprintly. Open the app once after updating so the widgets fill with your data.
 Tick/untick a habit or delete a note on the widget; the app applies it the next time it opens.
 
-## Widgets follow the app theme
-Widgets use the same surface, 2dp outline, hard shadow and red fill as the app, in dark and light. Switch the theme in the app and the widgets update within a second or two.
+## Widgets follow the phone theme
+Widgets switch between light and dark with the phone's own setting (Sprintly red accent, soft rounded cards, round check boxes).
+
+## Google sign-in (login page: "Continue with Google")
+One-time setup, about 10 minutes:
+1. Google Cloud Console > APIs & Services > Credentials > Configure the OAuth consent screen (External, add your email as a test user, or publish).
+2. Create **OAuth client ID** > **Web application**. Copy its Client ID (ends in `.apps.googleusercontent.com`). Also copy the Client secret.
+3. Create **OAuth client ID** > **Android**: package name `com.sprintly.app`, SHA-1 of your release key. Get the SHA-1 with:
+   `keytool -list -v -keystore sprintly-release.p12 -storetype PKCS12 -alias sprintly`
+4. Supabase > Authentication > Providers > **Google**: switch on, paste the Web Client ID and secret, and switch on **Skip nonce checks**. Save.
+5. GitHub repo > Settings > Secrets > Actions > new secret `GOOGLE_WEB_CLIENT_ID` = the Web Client ID from step 2.
+6. Run **Build Android APK** again and install it. In the browser version the same button uses the normal Google redirect (add your site URL under Supabase > Authentication > URL Configuration).

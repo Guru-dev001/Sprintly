@@ -25,6 +25,8 @@ jobs:
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
 
       - name: Create Capacitor project with the app inside
+        env:
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
         run: |
           set -e
           W="$RUNNER_TEMP/wrapper"
@@ -32,7 +34,7 @@ jobs:
           cp index.html sw.js manifest.webmanifest icon-*.png "$W/www/"
           cd "$W"
           npm init -y >/dev/null
-          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 @codetrix-studio/capacitor-google-auth@3.4.0-rc.4
           cat > capacitor.config.json <<'JSON'
           {
             "appId": "com.sprintly.app",
@@ -40,10 +42,13 @@ jobs:
             "webDir": "www",
             "server": { "androidScheme": "https" },
             "plugins": {
-              "LocalNotifications": { "smallIcon": "ic_stat_sprintly", "iconColor": "#DE3C31" }
+              "LocalNotifications": { "smallIcon": "ic_stat_sprintly", "iconColor": "#DE3C31" },
+              "GoogleAuth": { "scopes": ["profile", "email"], "serverClientId": "__GOOGLE_WEB_CLIENT_ID__", "forceCodeForRefreshToken": false }
             }
           }
           JSON
+          if [ -z "$GOOGLE_WEB_CLIENT_ID" ]; then echo "::warning::GOOGLE_WEB_CLIENT_ID secret is empty - Google sign-in will not work (see README.md)"; fi
+          sed -i "s|__GOOGLE_WEB_CLIENT_ID__|$GOOGLE_WEB_CLIENT_ID|" capacitor.config.json
           npx cap add android
           npx cap sync android
 

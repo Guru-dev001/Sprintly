@@ -1,0 +1,9 @@
+<resources>
+    <color name="w_surface">#FFFBFA</color>
+    <color name="w_row">#F4ECEA</color>
+    <color name="w_text">#1D1B1B</color>
+    <color name="w_muted">#6F6A69</color>
+    <color name="w_line">#C9C1BF</color>
+    <color name="w_accent">#C62F25</color>
+    <color name="w_onaccent">#FFFFFF</color>
+</resources>
