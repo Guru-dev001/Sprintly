@@ -2,9 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<!-- This site is hosted on Netlify. Anyone can build and deploy a site
-     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=ab36815b-e11b-4934-a39a-4d7c0b8f57ea
-     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1822,6 +1819,15 @@ html[data-theme] .habit-item{padding-left:25.5px;gap:24px;}
 #welcome .sp-bar{width:min(88vw,460px);height:24px;border-width:3px;box-shadow:4px 4px 0 #201D14;margin-top:-4px;}
 @media (prefers-reduced-motion:reduce){.sp2-name,.sp2-logo{animation-duration:.01s !important;animation-delay:0s !important;}}
 </style>
+<style id="fix-v32">
+.footer-area{padding-bottom:96px !important;}
+</style>
+<script>
+/* v32: register the service worker at start-up so the app (and the login library) work offline */
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
+}
+</script>
 </head>
 <body>
 
@@ -1929,7 +1935,7 @@ html[data-theme] .habit-item{padding-left:25.5px;gap:24px;}
   <form class="lg-card" id="lg-form" novalidate autocomplete="on">
     <div class="lg-brand">
       <span class="logo-img" role="img" aria-label="Sprintly"></span>
-      <h2 id="lg-title">Welcome back, <span>Chief</span></h2>
+      <h2 id="lg-title">Welcome back<span></span></h2>
       <p id="lg-sub">Sign in to continue levelling up.</p>
     </div>
     <label class="lg-field" id="lg-name-wrap" hidden><span>Name</span><input class="lg-input" id="lg-name" type="text" placeholder="What should we call you?" autocomplete="name" maxlength="30"></label>
@@ -2222,6 +2228,7 @@ var SESS=null;
 try{SESS=JSON.parse(localStorage.getItem('levelupSession')||sessionStorage.getItem('levelupSession')||'null');}catch(e){}
 var STORE=(SESS&&SESS.guest)?sessionStorage:localStorage;
 function cloudPush(n){try{if(window.__cloudPush)window.__cloudPush(n);}catch(e){}}
+var USER_NAME=String((SESS&&SESS.name)||'Chief').replace(/[<>&"'`\\]/g,'').slice(0,30)||'Chief';
 var NS='u_'+(SESS&&!SESS.guest&&SESS.email?encodeURIComponent(SESS.email):(SESS&&SESS.guest?'guest':'anon'))+'_';
 </script>
 <script>
@@ -2265,7 +2272,7 @@ let weekOffset=0;
 let monthOffset=0;
 let plannerOffset=0; // days from today
 
-function save(){try{STORE.setItem(KEY,JSON.stringify(state));}catch(e){}cloudPush('chiefRoutineV3');}
+function save(){try{STORE.setItem(KEY,JSON.stringify(state));}catch(e){}cloudPush('chiefRoutineV3');try{nativeSyncSoon();}catch(e){}}
 function saveSections(){try{STORE.setItem(SECTIONS_KEY,JSON.stringify(sections));}catch(e){}cloudPush('chiefSectionsV3');}
 function savePlanner(){try{STORE.setItem(PLANNER_KEY,JSON.stringify(plannerData));}catch(e){}cloudPush('chiefPlannerV1');try{nativeSyncSoon();}catch(_){}}
 
@@ -2324,7 +2331,7 @@ function getDayKey(offset){
 function editStatus(dk){
   const t=new Date(), y=new Date(t); y.setDate(t.getDate()-1);
   if(dk===dateKey(t)||dk===dateKey(y)) return 'ok';
-  return dk>dateKey(t)?'ok':'past';
+  return dk>dateKey(t)?'future':'past';
 }
 function toggle(sid,hid,dk,el){
   const es=editStatus(dk);
@@ -2386,13 +2393,13 @@ function setTheme(t,ev){
 }
 
 const APPR=[
-  {pct:0,  emoji:'🌱',title:"Ready to start, Chief!",       sub:"Tap a habit to begin. Every great day starts with one small step!"},
-  {pct:1,  emoji:'👏',title:"You started — let's go, Chief!",sub:"The hardest part is beginning. You're already ahead of yesterday!"},
-  {pct:25, emoji:'🔥',title:"You're on fire, Chief!",        sub:"25% done! Your consistency is building something powerful. Keep it up!"},
-  {pct:50, emoji:'⚡',title:"Halfway there, Chief!",         sub:"50% complete! You're showing up for yourself — that takes real discipline!"},
-  {pct:75, emoji:'🚀',title:"Almost there, Chief!",          sub:"75% done! You're in the top tier. Push through and finish strong!"},
-  {pct:90, emoji:'💎',title:"So close to perfect, Chief!",   sub:"Just a few habits left. You're absolutely crushing it today!"},
-  {pct:100,emoji:'🏆',title:"100% — You nailed it, Chief!",  sub:"Perfect day! Every single habit done. You are unstoppable!"}
+  {pct:0,  emoji:'🌱',title:"Ready to start, "+USER_NAME+"!",       sub:"Tap a habit to begin. Every great day starts with one small step!"},
+  {pct:1,  emoji:'👏',title:"You started — let's go, "+USER_NAME+"!",sub:"The hardest part is beginning. You're already ahead of yesterday!"},
+  {pct:25, emoji:'🔥',title:"You're on fire, "+USER_NAME+"!",        sub:"25% done! Your consistency is building something powerful. Keep it up!"},
+  {pct:50, emoji:'⚡',title:"Halfway there, "+USER_NAME+"!",         sub:"50% complete! You're showing up for yourself — that takes real discipline!"},
+  {pct:75, emoji:'🚀',title:"Almost there, "+USER_NAME+"!",          sub:"75% done! You're in the top tier. Push through and finish strong!"},
+  {pct:90, emoji:'💎',title:"So close to perfect, "+USER_NAME+"!",   sub:"Just a few habits left. You're absolutely crushing it today!"},
+  {pct:100,emoji:'🏆',title:"100% — You nailed it, "+USER_NAME+"!",  sub:"Perfect day! Every single habit done. You are unstoppable!"}
 ];
 
 function getAppr(pct){let b=APPR[0];for(const a of APPR){if(pct>=a.pct) b=a;}return b;}
@@ -2438,7 +2445,7 @@ function updateProgress(){
   
   lastPct=pct;
   const fi=pct===100?4:pct>=75?3:pct>=50?2:pct>=25?1:0;
-  const fmsgs=["Begin with intention, Chief ✦","Great start, keep going!","Halfway — don't stop now!","Almost there, push through!","Perfect day, Chief! 🏆"];
+  const fmsgs=["Begin with intention, "+USER_NAME+" ✦","Great start, keep going!","Halfway — don't stop now!","Almost there, push through!","Perfect day, "+USER_NAME+"! 🏆"];
   document.getElementById('footer-msg').textContent=fmsgs[fi];
   secsFor(dk).forEach((sec,sid)=>{
     const el=document.getElementById('sec-count-'+sid);
@@ -2549,19 +2556,19 @@ const SEC_QUOTES=[
   "Discipline is just a promise you keep to yourself.",
   "Future you is already saying thank you.",
   "Done is powerful. Keep that energy rolling.",
-  "Proud of you, Chief. Keep the streak warm."
+  "Proud of you, "+USER_NAME+". Keep the streak warm."
 ];
 const SEC_QUOTES_BY=[
   [/morning|wake|sunrise/i,["A strong morning sets the tone for the whole day.","You won the morning. The day is yours now.","Rise early, start strong, and the rest follows."]],
-  [/health|fitness|gym|workout|exercise/i,["Strong body, calm mind. Great work, Chief.","Every rep and every glass of water counts.","You took care of yourself today. That's real wealth."]],
+  [/health|fitness|gym|workout|exercise/i,["Strong body, calm mind. Great work, "+USER_NAME+".","Every rep and every glass of water counts.","You took care of yourself today. That's real wealth."]],
   [/night|evening|sleep|bed|wind/i,["Close the day well and tomorrow starts easy.","A calm evening is the best gift to tomorrow's you."]],
   [/study|learn|work|focus|career|skill/i,["Focused effort today is tomorrow's skill.","Deep work done. That's how mastery gets built."]]
 ];
 const MILESTONE={
   half:{icon:'🎯',name:'Halfway there',title:'50% complete!',btn:'Keep going!',
-    quotes:["Halfway done, Chief. The hardest part is behind you.","50% in the bag. Momentum is officially yours.","Half the day, handled. Keep that rhythm going."]},
+    quotes:["Halfway done, "+USER_NAME+". The hardest part is behind you.","50% in the bag. Momentum is officially yours.","Half the day, handled. Keep that rhythm going."]},
   full:{icon:'🏆',name:'Perfect day',title:'100% complete!',btn:'Yay!',
-    quotes:["Every single habit done. That's a perfect day, Chief.","100%. You did exactly what you said you would.","Perfect day. Rest well, you earned every bit of it."]}
+    quotes:["Every single habit done. That's a perfect day, "+USER_NAME+".","100%. You did exactly what you said you would.","Perfect day. Rest well, you earned every bit of it."]}
 };
 let scTimer=null,scLast='',scQueue=[],scOpen=false;
 function pickFrom(pool){
@@ -2591,7 +2598,6 @@ function showMilestone(kind){
   const m=MILESTONE[kind]; if(!m) return;
   queueCard({icon:m.icon,name:m.name,title:m.title,quote:pickFrom(m.quotes),btn:m.btn});
 }
-function showPandaCelebration(){ showMilestone('full'); }   // kept for older calls
 function renderCard(o){
   const ov=document.getElementById('sec-cele'), card=document.getElementById('sc-card');
   if(!ov||!window.LUMascot||!LUMascot.celebrate){ scOpen=false; return; }
@@ -2639,7 +2645,7 @@ function openProfile(){
   let sess=null;
   try{sess=JSON.parse(localStorage.getItem('levelupSession')||sessionStorage.getItem('levelupSession')||'null');}catch(e){}
   const guest=!sess||sess.guest;
-  const name=(sess&&sess.name)||'Chief';
+  const name=(sess&&sess.name)||''+USER_NAME+'';
   const $=id=>document.getElementById(id);
   $('pf-avatar').textContent=(name.trim()[0]||'C').toUpperCase();
   $('pf-name').textContent=name;
@@ -2757,7 +2763,7 @@ function renderSections(){
   const openSet=secOpenSet();
   const dk=getDayKey(activeDayOffset);
   const es=editStatus(dk), locked=es!=='ok';
-  cont.classList.toggle('locked-day',locked);
+  cont.classList.toggle('locked-day',es==='past');
   if(locked){
     const note=document.createElement('div');note.className='lock-note';
     note.textContent=es==='past'?'🔒 This day is locked. You can edit yesterday, today and upcoming days.':'🔒 Future days can\'t be ticked yet. Come back on the day.';
@@ -2940,7 +2946,7 @@ document.addEventListener('DOMContentLoaded',function(){
     if(pastGuard()) return;
     freezeLayout();sections.push({icon:'✨',color:SEC_COLORS[selIdx%SEC_COLORS.length],bg:CARD_BGS[selIdx],label:v,habits:[]});
     saveSections();renderSections();updateProgress();updateDayDots();
-    closePop();showToast('Tab added, Chief! ✦');
+    closePop();showToast('Tab added, '+USER_NAME+'! ✦');
   }
   INP.addEventListener('input',()=>{if(mode==='create')SEL.textContent='✨ '+(INP.value.trim()||'New tab');else if(mode==='edit')previewSel();});
   ICO.addEventListener('input',()=>{markIcons();previewSel();});
@@ -3317,7 +3323,7 @@ function renderSpider(containerId, catData, size){
   container.innerHTML='';
 
   if(!catData||catData.length<1){
-    container.innerHTML='<div style="color:var(--muted);font-size:13px;padding:8px">No data yet, Chief. Start tracking!</div>';
+    container.innerHTML='<div style="color:var(--muted);font-size:13px;padding:8px">No data yet, '+USER_NAME+'. Start tracking!</div>';
     return;
   }
 
@@ -3586,7 +3592,7 @@ function renderAnalyticsView(){
   });
   const grand=catData.reduce((a,c)=>a+c.total,0);
   if(!grand){
-    document.getElementById('alltime-radial-wrap').innerHTML='<div style="color:var(--muted);font-size:13px;padding:8px">No data yet, Chief. Start tracking!</div>';
+    document.getElementById('alltime-radial-wrap').innerHTML='<div style="color:var(--muted);font-size:13px;padding:8px">No data yet, '+USER_NAME+'. Start tracking!</div>';
   } else {
     renderRadialBar('alltime-radial-wrap',catData);
   }
@@ -3777,8 +3783,9 @@ function calcStreak(){
   if(!totalH) return 0;
   for(let i=0;i<365;i++){
     const dk=dateKey(d);
-    const done=doneOn(dk);
-    if(done>0) streak++; else if(i>0) break;
+    const tot=totalOn(dk), done=doneOn(dk);
+    /* a day counts toward the streak when at least half of that day's habits are done */
+    if(tot>0&&done>=Math.ceil(tot/2)) streak++; else if(i>0) break;
     d.setDate(d.getDate()-1);
   }
   return streak;
@@ -4100,7 +4107,7 @@ async function nativeSync(){
   finally{_nsBusy=false; if(_nsAgain){_nsAgain=false;nativeSyncSoon();}}
 }
 setTimeout(nativeSync,2500);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)nativeSyncSoon();});
+document.addEventListener('visibilitychange',()=>{nativeSyncSoon();});
 
 /* ── Notifications settings: task reminders + daily schedule ── */
 const NOTIF_KEY='sprintlyNotifV1';
@@ -4291,6 +4298,7 @@ async function alNotify(it){
   try{const n=new Notification(title,opts);n.onclick=()=>{window.focus();n.close();};}catch(e){console.warn('Notification failed:',e&&e.message);}
 }
 function alFire(it,dk){
+  if(LN()) return; /* on the phone the system notification is the alarm: no second pop-up / beep */
   alStartSound(); alShow(it,dk);
   alNotify(it);
 }
@@ -4317,6 +4325,38 @@ setInterval(()=>{const pn=document.getElementById('panel-planner');if(pn&&pn.cla
 document.getElementById('sched-modal').onclick=function(e){if(e.target===this)closeSchedModal();};
 window.addEventListener('pagehide',savePlanner);
 
+/* unfinished to-dos from the last 7 days move to today (once each) */
+(function carryOver(){
+  try{
+    const t=new Date(), tk=dateKey(t); let moved=false;
+    for(let i=7;i>=1;i--){
+      const d=new Date(t); d.setDate(t.getDate()-i); const dk=dateKey(d);
+      const day=plannerData[dk]; if(!day||!day.todos) continue;
+      day.todos.forEach(td=>{
+        if(td.checked||td.carried) return;
+        ensurePlannerDate(tk);
+        plannerData[tk].todos.push({id:newId(),title:td.title,note:td.note||'',priority:td.priority||'med',tag:td.tag||'other',checked:false,from:dk});
+        td.carried=true; moved=true;
+      });
+    }
+    if(moved) savePlanner();
+  }catch(e){}
+})();
+
+/* the app was left open past midnight: reload so "today" is the real today */
+(function dayWatch(){
+  const startKey=dateKey(now);
+  function chk(){
+    if(dateKey(new Date())===startKey) return;
+    const a=document.activeElement;
+    if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.value) return;
+    location.reload();
+  }
+  setInterval(chk,30000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});
+  window.addEventListener('focus',chk);
+})();
+
 function renderTodos(dk){
   const listEl=document.getElementById('todo-list');
   listEl.innerHTML='';
@@ -4326,7 +4366,7 @@ function renderTodos(dk){
   document.getElementById('todo-count-badge').textContent=todos.length?doneN+'/'+todos.length+' done':'0 tasks';
 
   if(todos.length===0){
-    listEl.innerHTML='<div class="todo-empty">No tasks yet, Chief.<br>Tap + to add your first task ✦</div>';
+    listEl.innerHTML='<div class="todo-empty">No tasks yet, '+USER_NAME+'.<br>Tap + to add your first task ✦</div>';
     return;
   }
 
@@ -4349,7 +4389,7 @@ function renderTodos(dk){
       <div class="todo-label-wrap">
         <div class="todo-label">${esc(todo.title)}</div>
         ${todo.note?`<div class="todo-note-txt">${esc(todo.note)}</div>`:''}
-        ${todo.note?`<div class="todo-tag" style="color:${tagColors[todo.tag]||'var(--c3)'};background:color-mix(in srgb,${tagColors[todo.tag]||'var(--c3)'} 10%,transparent)">${tagEmojis[todo.tag]||'📌'} ${todo.tag||'other'}</div>`:''}
+        ${todo.tag?`<div class="todo-tag" style="color:${tagColors[todo.tag]||'var(--c3)'};background:color-mix(in srgb,${tagColors[todo.tag]||'var(--c3)'} 10%,transparent)">${tagEmojis[todo.tag]||'📌'} ${esc(todo.tag||'other')}</div>`:''}
       </div>
       <div class="todo-priority"><span class="todo-tag ${prioClass}">${prioLabel}</span></div>
       <button class="pl-edit" type="button" aria-label="Edit task" title="Edit" onclick="openTodoModal('${todo.id}');event.stopPropagation()">✎</button>
@@ -4410,7 +4450,7 @@ function saveTodo(){
   if(ex) Object.assign(ex,fields);
   else plannerData[dk].todos.push(Object.assign({id:newId(),checked:false},fields));
   savePlanner();closeTodoModal();renderPlannerView();
-  showToast(ex?'Task updated ✦':'Task added, Chief! ✦');
+  showToast(ex?'Task updated ✦':'Task added, '+USER_NAME+'! ✦');
 }
 
 // Close modals on overlay click
@@ -4422,8 +4462,9 @@ document.addEventListener('keydown',e=>{
     const mo=document.getElementById('todo-modal').classList.contains('open')||document.getElementById('sched-modal').classList.contains('open');
     if(mo){closeTodoModal();closeSchedModal();} else closePlTab();
   }
-  if(e.key==='Enter'&&document.getElementById('todo-modal').classList.contains('open'))saveTodo();
-  if(e.key==='Enter'&&document.getElementById('sched-modal').classList.contains('open'))saveSched();
+  const _tg=e.target&&e.target.tagName, _skip=e.isComposing||_tg==='TEXTAREA'||_tg==='BUTTON'||_tg==='SELECT';
+  if(e.key==='Enter'&&!_skip&&document.getElementById('todo-modal').classList.contains('open'))saveTodo();
+  if(e.key==='Enter'&&!_skip&&document.getElementById('sched-modal').classList.contains('open'))saveSched();
 });
 
 
@@ -4571,7 +4612,7 @@ init();
     if(cur&&!cur.title&&!cur.body){ notes=notes.filter(function(x){return x.id!==cur.id;}); save(); }
     cur=null; render();
   }
-  function touch(){ if(!cur) return; cur.title=nfT.value; cur.body=nfB.value; cur.ts=Date.now(); save(); }
+  function touch(){ if(!cur) return; if(notes.indexOf(cur)<0) notes.unshift(cur); cur.title=nfT.value; cur.body=nfB.value; cur.ts=Date.now(); save(); }
   nfT.addEventListener('input',touch); nfB.addEventListener('input',touch);
   full.querySelector('#nf-back').addEventListener('click',closeNote);
   full.querySelector('#nf-del').addEventListener('click',function(){
@@ -4623,7 +4664,7 @@ init();
   document.getElementById('notes-add').addEventListener('click',function(){
     q=''; search.value='';
     var n={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:'',body:'',ts:Date.now()};
-    notes.unshift(n); save(); render(); openNote(n);
+    openNote(n);
   });
   search.addEventListener('input',function(){ q=search.value; render(); });
 })();
@@ -4752,12 +4793,13 @@ init();
     el.textContent=okk?'Cloud sync: on':'Not saving to the cloud: '+lastSyncErr;
   }
   function pushNow(n,ns){
-    if(!sb||!uid) return Promise.resolve(true);
+    if(!uid) return Promise.resolve(true);
+    if(!sb) return Promise.resolve(false); /* library not loaded: NOT saved, keep the edit marked as pending */
     var raw=null;try{raw=localStorage.getItem((ns||NS)+n);}catch(e){}
     if(raw==null) return Promise.resolve(true);
     var val;try{val=JSON.parse(raw);}catch(e){return Promise.resolve(true);}
     return Promise.resolve(sb.from('user_data').upsert({user_id:uid,key:n,value:val,updated_at:new Date().toISOString()}))
-      .then(function(r){if(r.error){console.warn('sync failed:',r.error.message);setSync(false,r.error.message);return false;}setSync(true);return true;})
+      .then(function(r){if(r.error){console.warn('sync failed:',r.error.message);setSync(false,r.error.message);return false;}try{localStorage.removeItem('lu_dirty_'+(ns||NS)+n);}catch(e){}setSync(true);return true;})
       .catch(function(){return false;});
   }
   /* ---------- daily_progress table: one row per day { date, user_id, category } ---------- */
@@ -4809,6 +4851,7 @@ init();
   };
   window.__cloudPush=function(n){
     if(!uid) return; dirty=true;
+    try{localStorage.setItem('lu_dirty_'+NS+n,'1');}catch(e){} /* edit not yet uploaded: a later pull must not overwrite it */
     clearTimeout(timers[n]);
     timers[n]=setTimeout(function(){delete timers[n];pushNow(n);},700);
   };
@@ -4817,6 +4860,9 @@ init();
     return Promise.all(ps).then(function(r){return r.every(Boolean);});
   }
   window.addEventListener('pagehide',function(){flush();});
+  function retryPending(){ if(!sb||!uid) return; NAMES.forEach(function(n){var d=null;try{d=localStorage.getItem('lu_dirty_'+NS+n);}catch(e){} if(d) pushNow(n);}); }
+  window.addEventListener('online',retryPending);
+  setInterval(retryPending,60000);
   function pull(ns){ // cloud wins; anything only on this device is uploaded (first sign-in migration)
     if(!sb||!uid) return Promise.resolve(false);
     return Promise.resolve(sb.from('user_data').select('key,value')).then(function(r){
@@ -4826,6 +4872,8 @@ init();
       var changed=false,ups=[];
       NAMES.forEach(function(n){
         var local=null;try{local=JSON.parse(localStorage.getItem(ns+n));}catch(e){}
+        var pend=null;try{pend=localStorage.getItem('lu_dirty_'+ns+n);}catch(e){}
+        if(pend&&local!==null){ups.push(pushNow(n,ns));return;} /* local edits not uploaded yet: keep them, upload them */
         if(rows[n]!==undefined){
           if(local===null||!same(local,rows[n])){try{localStorage.setItem(ns+n,JSON.stringify(rows[n]));}catch(e){}changed=true;}
         }else if(local!==null){ups.push(pushNow(n,ns));}
@@ -4841,7 +4889,7 @@ init();
     show($('lg-email-wrap'),!rs);
     show($('lg-forgot-wrap'),m==='in');
     show($('lg-or'),!rs);show($('lg-or-g'),!rs);show($('lg-google'),!rs);show($('lg-guest'),!rs);show($('lg-switch'),!rs);show($('lg-resend-wrap'),false);
-    $('lg-title').firstChild.textContent=rs?'Set a new password, ':up?'Create your account, ':'Welcome back, ';
+    $('lg-title').firstChild.textContent=rs?'Set a new password':up?'Create your account':'Welcome back';
     $('lg-sub').textContent=rs?'Choose a new password for your account.':up?'Start tracking habits and earn your first level.':'Sign in to continue levelling up.';
     $('lg-submit').textContent=rs?'Update password':up?'Create account':'Sign in';
     $('lg-switch-txt').textContent=up?'Already have an account?':'New here?';
@@ -4873,7 +4921,7 @@ init();
     var lbl=$('date-label');if(lbl)lbl.textContent=lbl.textContent.replace(/^[^·]+·/,name+' ·');
     var fu=$('footer-user');
     if(fu){fu.textContent='';
-      fu.appendChild(document.createTextNode(sess&&sess.guest?'Guest mode · ':'Signed in as '+name+' · '));
+      fu.appendChild(document.createTextNode(sess&&sess.guest?'Guest mode (not saved) · ':'Signed in as '+name+' · '));
       var b=document.createElement('button');b.type='button';b.textContent=sess&&sess.guest?'Sign in':'Log out';
       b.onclick=function(){logout(sess);};fu.appendChild(b);}
   }
@@ -4897,6 +4945,10 @@ init();
     var sess={email:user.email,name:name,uid:user.id};
     uid=user.id;
     if(window.luWelcome)window.luWelcome(name);   // show the loading animation right away
+    try{ /* bring the guest's data into a new account (only fills what the account does not have yet) */
+      var nsU=nsOf(user.email);
+      NAMES.forEach(function(n){var g=sessionStorage.getItem('u_guest_'+n);if(g!=null&&localStorage.getItem(nsU+n)==null){localStorage.setItem(nsU+n,g);localStorage.setItem('lu_dirty_'+nsU+n,'1');}});
+    }catch(e){}
     return pull(nsOf(user.email)).then(function(){
       put(SK,sess);applyUser(sess);login.classList.add('hide');
       setTimeout(function(){location.reload();},150);
@@ -5269,7 +5321,7 @@ init();
       var p=Math.min(a[3],a[4]), ok=a[3]>=a[4]; if(ok) got++;
       g.insertAdjacentHTML('beforeend','<div class="ach'+(ok?' got':'')+'"><div class="a-ic">'+a[0]+'</div><div class="a-t">'+a[1]+'</div><div class="a-d">'+a[2]+'</div><div class="a-bar"><i style="width:'+Math.round(p/a[4]*100)+'%"></i></div><div class="a-n">'+p+' / '+a[4]+'</div></div>');
     });
-    document.getElementById('ach-sub').textContent=got+' of '+L.length+' unlocked'+(got===L.length?' — legend, Chief!':'. Keep going!');
+    document.getElementById('ach-sub').textContent=got+' of '+L.length+' unlocked'+(got===L.length?' — legend, '+USER_NAME+'!':'. Keep going!');
   }
   function renderSet(){
     var t=document.documentElement.getAttribute('data-theme');
@@ -5542,9 +5594,10 @@ html.kb-typing .hero,html.kb-typing .prog-pin,html.kb-typing .sticky-top,html.kb
   function snap(){
     var dk=dateKey(new Date()), all=[], done=0;
     sections.forEach(function(s,sid){(s.habits||[]).forEach(function(h,hid){
-      var d=ck(sid,hid,dk); if(d) done++;
+      var d=ck(sid,hid,dk);
       all.push({t:String(h),d:d,d0:d,s:sid,h:hid});
     });});
+    all=all.slice(0,80); all.forEach(function(x){ if(x.d) done++; }); /* header numbers match what the widget lists */
     var notes=[]; try{notes=JSON.parse(STORE.getItem(NOTES_KEY)||'[]');}catch(_){}
     if(!Array.isArray(notes)) notes=[];
     notes=notes.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0);}).map(function(n){
@@ -5572,7 +5625,7 @@ html.kb-typing .hero,html.kb-typing .prog-pin,html.kb-typing .sticky-top,html.kb
       /* 1. habits ticked on the routine widget */
       if(dk&&editStatus(dk)==='ok'){
         (r.routine||[]).forEach(function(it){
-          if(typeof it.s==='number'&&!!it.d!==!!it.d0&&sections[it.s]){ stateFor(dk)[it.s+'_'+it.h+'_'+dk]=!!it.d; redraw=true; }
+          if(typeof it.s==='number'&&!!it.d!==!!it.d0&&secsFor(dk)[it.s]&&String(secsFor(dk)[it.s].habits[it.h])===String(it.t)){ stateFor(dk)[it.s+'_'+it.h+'_'+dk]=!!it.d; redraw=true; }
         });
         if(redraw){ save(); saveHist(); }
       }

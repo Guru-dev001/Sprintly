@@ -1,6 +1,6 @@
 # Sprintly - build the signed Android update from GitHub
 
-This repo contains the Sprintly v28 app (dark theme per your reference) plus three home-screen widgets that follow the app theme (Today's Routine, Sprintly Notes 2x2 fixed size with swipe, Sprintly To-do).
+This repo contains the Sprintly v32 app (light theme by default, dark theme available in Settings) plus three home-screen widgets that follow the app theme (Today's Routine, Sprintly Notes 2x2 fixed size with swipe, Sprintly To-do).
 
 ## One-time setup: signing secrets (never put the key or password in the repo)
 1. On your computer, turn your key into text:
@@ -32,3 +32,14 @@ One-time setup, about 10 minutes:
 4. Supabase > Authentication > Providers > **Google**: switch on, paste the Web Client ID and secret, and switch on **Skip nonce checks**. Save.
 5. GitHub repo > Settings > Secrets > Actions > new secret `GOOGLE_WEB_CLIENT_ID` = the Web Client ID from step 2.
 6. Run **Build Android APK** again and install it. In the browser version the same button uses the normal Google redirect (add your site URL under Supabase > Authentication > URL Configuration).
+
+## Cloud sync database (one-time)
+In Supabase > SQL Editor, run `supabase_setup.sql` from this repo. It creates the `user_data`, `daily_progress` and `push_subscriptions` tables with row-level security so each user only sees their own rows.
+
+## What changed in v32
+- Sync: edits that could not be uploaded are kept and retried; a pull no longer overwrites them. Guest data is carried into the first account you sign in with.
+- The app reloads itself when the date changes while it is open.
+- Future days can no longer be ticked. Streak = days with at least half of the habits done.
+- Unfinished to-dos from the last 7 days move to today once.
+- Notifications are rescheduled when you tick a habit; no duplicate pop-up on the phone.
+- Widgets: ticks are matched by habit name (safe after reordering); Notes widget is fixed 2x2.

@@ -1,4 +1,4 @@
-# Builds the Sprintly Android update (v28: app + themed home-screen widgets) and signs it with YOUR release key.
+# Builds the Sprintly Android update (v32: app + themed home-screen widgets) and signs it with YOUR release key.
 # Runs on every push to main, or manually: Actions > "Build Android APK" > Run workflow.
 # Download the result from the run page: Artifacts > Sprintly-apk  (file: Sprintly-update.apk)
 # Needs two repo secrets - see README.md: SIGNING_KEYSTORE_BASE64 and SIGNING_KEYSTORE_PASSWORD

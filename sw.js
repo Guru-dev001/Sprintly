@@ -3,14 +3,19 @@
      on the next open (cache is only a fallback when offline).
    - Handles push + notification taps.
    If you already have your own sw.js with push logic, keep yours instead of this one. */
-const CACHE = 'sprintly-shell';
+const CACHE = 'sprintly-shell-v32';
+// third-party files the app needs to start offline (login library, fonts)
+const EXTRA = ['cdn.jsdelivr.net', 'unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', (e) => e.waitUntil(
+  caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())
+));
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  const u = new URL(req.url);
+  if (req.method !== 'GET' || (u.origin !== location.origin && !EXTRA.includes(u.hostname))) return;
   e.respondWith(
     fetch(req)
       .then((res) => {

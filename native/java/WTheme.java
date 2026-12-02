@@ -10,7 +10,7 @@ import android.widget.RemoteViews;
  */
 final class WTheme {
     private WTheme() {}
-    private static int col(Context c, int id) { return c.getResources().getColor(id, c.getTheme()); }
+    private static int col(Context c, int id) { return androidx.core.content.ContextCompat.getColor(c, id); }
     static int surface(Context c) { return col(c, R.color.w_surface); }
     static int row(Context c) { return col(c, R.color.w_row); }
     static int text(Context c) { return col(c, R.color.w_text); }
