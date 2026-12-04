@@ -1958,8 +1958,10 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
 <div class="hero">
   <div class="hero-top">
     <div class="brand">
+    <span class="lap-panda" id="lap-panda" role="img" aria-label="Sprintly panda"></span>
     <div class="title-block">
       <h1><span>Sprintly</span></h1>
+      <div class="lap-hello" id="lap-hello"></div>
       <p id="date-label">Loading...</p>
     </div>
     </div>
@@ -1973,6 +1975,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
       <button class="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Light mode" title="Switch theme" onclick="toggleTheme(event)"><span class="knob"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span></button>
     </div>
   </div>
+  <div class="lap-appr-slot" id="lap-appr-slot"></div>
 </div>
 
 <div class="prog-pin" id="prog-pin">
@@ -1986,6 +1989,8 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   </div>
 </div>
 
+
+<aside class="lap-side" id="lap-side" aria-label="Today at a glance"></aside>
 
 <div class="cele-overlay" id="cele" hidden>
   <div class="cele-card" role="dialog" aria-modal="true" aria-labelledby="cele-title">
@@ -2838,7 +2843,7 @@ document.addEventListener('DOMContentLoaded',function(){
     sections.forEach((sec,sid)=>{
       const w=document.createElement('div');w.className='qa-item';
       const c=document.createElement('button');c.type='button';c.className='qa-circle';
-      c.style.background=bgOf(sid);c.textContent=sec.icon||'•';
+      c.style.background=bgOf(sid);c.textContent=sec.icon||'•';{const l=document.createElement('span');l.className='qa-lbl';l.textContent=sec.label;c.appendChild(l);}
       c.setAttribute('aria-label',sec.label);c.title=sec.label;
       c.onclick=()=>{setOpen(false);openView(sid);};
       const m=document.createElement('button');m.type='button';m.className='qa-minus';m.textContent='−';
@@ -2849,7 +2854,7 @@ document.addEventListener('DOMContentLoaded',function(){
       w.appendChild(c);w.appendChild(m);circ.appendChild(w);
     });
     const w=document.createElement('div');w.className='qa-item';
-    const n=document.createElement('button');n.type='button';n.className='qa-circle qa-new';n.textContent='＋';
+    const n=document.createElement('button');n.type='button';n.className='qa-circle qa-new';n.textContent='＋';{const l=document.createElement('span');l.className='qa-lbl';l.textContent='New tab';n.appendChild(l);}
     n.setAttribute('aria-label','New tab');n.title='New tab';
     n.onclick=()=>{setOpen(false);openCreate();};
     w.appendChild(n);circ.appendChild(w);
@@ -2882,7 +2887,7 @@ document.addEventListener('DOMContentLoaded',function(){
   (function(){
     let drag=false,moved=0,prev=0;
     const ang=e=>{const r=box.getBoundingClientRect();return Math.atan2(-(e.clientY-(r.top+C)),e.clientX-(r.left+C))*180/Math.PI;};
-    box.addEventListener('pointerdown',e=>{if(items().length<=5)return;drag=true;moved=0;prev=ang(e);cancelAnimationFrame(raf);});
+    box.addEventListener('pointerdown',e=>{if(items().length<=5||window.matchMedia('(min-width:1100px) and (hover:hover) and (pointer:fine)').matches)return;drag=true;moved=0;prev=ang(e);cancelAnimationFrame(raf);});
     document.addEventListener('pointermove',e=>{if(!drag)return;const a=ang(e);let d=a-prev;if(d>180)d-=360;if(d<-180)d+=360;prev=a;moved+=Math.abs(d);rot+=d;draw(rot);});
     document.addEventListener('pointerup',()=>{if(!drag)return;drag=false;
       if(moved>4){const n=items().length,s=stepOf(n),base=homeRot(n);spinTo(base+Math.round((rot-base)/s)*s,220);circ.dataset.dragged='1';setTimeout(()=>{delete circ.dataset.dragged;},0);}});
@@ -5266,7 +5271,7 @@ init();
   </div>
 </div>
 
-<nav class="bnav" id="bnav" aria-label="Main navigation"><i class="bnav-shadow" aria-hidden="true"></i>
+<nav class="bnav" id="bnav" aria-label="Main navigation"><i class="bnav-shadow" aria-hidden="true"></i><span class="lap-brand" aria-hidden="true">Sprintly</span>
   <button type="button" data-go="day" class="on" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 2.8 11.3a1 1 0 0 0 .66 1.75H5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-6.95h1.54a1 1 0 0 0 .66-1.75z"/></svg><span>Home</span></button>
   <button type="button" data-go="analytics" aria-label="Stats"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="12" width="4.6" height="9" rx="1.3"/><rect x="9.7" y="3" width="4.6" height="18" rx="1.3"/><rect x="15.9" y="8" width="4.6" height="13" rx="1.3"/></svg><span>Stats</span></button>
   <button type="button" class="nav-add" id="nav-add" aria-label="Add a new row" aria-expanded="false"><span class="plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span></button>
@@ -5743,6 +5748,148 @@ body{min-height:100vh;min-height:100dvh;background:var(--bg);}
 html.kb-up .add-modal,html.kb-up .event-modal{max-height:100% !important;}
 .note-full,#login{height:100vh;height:100dvh;}
 .tp-card{max-height:calc(100dvh - 48px);}
+
+/* ═══════════════════════════════════════════════════════════════
+   LAPTOP LAYOUT (Option A): sidebar + 2-column habits + right panel
+   Applies ONLY to wide screens with a mouse/trackpad. Phones and
+   tablets (touch) never match, so the phone app is unchanged.
+═══════════════════════════════════════════════════════════════ */
+.lap-panda,.lap-hello,.lap-side,.lap-brand{display:none;}
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){
+  :root{--lap-sb:248px;}
+  html[data-theme] body{padding-bottom:40px;}
+
+  /* page grid: main column + right panel, with room for the sidebar on the left */
+  html[data-theme] .app{display:grid;grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:auto auto 1fr auto;column-gap:26px;align-items:start;
+    width:auto;max-width:1560px;margin:0 0 0 var(--lap-sb);padding:0 32px 32px 32px;}
+  html[data-theme] #sticky-sentinel{position:absolute;top:0;left:0;height:1px;width:1px;}
+
+  /* sidebar = the bottom bar, turned vertical */
+  html[data-theme] nav.bnav{position:fixed;left:0;right:auto;top:0 !important;bottom:0 !important;transform:none !important;width:var(--lap-sb);
+    flex-direction:column;align-items:stretch;gap:8px;padding:26px 18px;border:0;border-right:2px solid var(--ink);
+    border-radius:0;background:var(--bg);box-shadow:none;z-index:50;}
+  html[data-theme] nav.bnav::before,html[data-theme] nav.bnav::after,html[data-theme] nav.bnav .bnav-shadow{display:none !important;}
+  html[data-theme] .lap-brand{display:inline-block;align-self:flex-start;margin:0 0 22px;background:var(--fill);color:#fff;
+    font:900 26px 'Figtree',sans-serif;padding:6px 16px;border:2px solid var(--ink);border-radius:14px;box-shadow:3px 4px 0 var(--shc);}
+  html[data-theme] nav.bnav button{flex:0 0 auto;width:100%;flex-direction:row;justify-content:flex-start;gap:14px;
+    padding:12px 14px;border-radius:14px;font:700 15px 'Figtree',sans-serif;border:2px solid transparent !important;
+    background:none;color:var(--text);transition:background .15s;}
+  html[data-theme] nav.bnav button:hover:not(.on):not(.nav-add){background:var(--surface2);}
+  html[data-theme] nav.bnav button svg{width:22px;height:22px;flex:0 0 22px;}
+  html[data-theme] nav.bnav button.on{background:var(--fill);color:#fff !important;border:2px solid var(--ink) !important;box-shadow:2px 3px 0 var(--shc);}
+  html[data-theme] nav.bnav button.on::after{display:none;}
+  html[data-theme] nav.bnav button.nav-add{order:20;margin-top:auto;padding:0;border:0 !important;}
+  html[data-theme] nav.bnav .nav-add .plus{position:static;margin:0;width:100%;height:50px;border-radius:14px;gap:10px;
+    box-shadow:3px 4px 0 var(--shc) !important;transform:none;}
+  html[data-theme] nav.bnav .nav-add .plus::after{content:'Add new';font:800 15px 'Figtree',sans-serif;}
+  html[data-theme] nav.bnav .nav-add .plus svg{width:20px;height:20px;}
+  html[data-theme] nav.bnav .nav-add:active .plus{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shc) !important;}
+
+  /* top row: panda + greeting + date (the theme sun button is removed here) */
+  html[data-theme] .app .hero{grid-column:1;grid-row:1;position:relative !important;top:auto;z-index:auto;background:transparent;padding:26px 0 6px !important;margin:0;}
+  html[data-theme] .app .hero .theme-toggle{display:none !important;}
+  html[data-theme] .hero-top{margin:0;align-items:center;}
+  html[data-theme] .hero .brand{margin:0;}
+  html[data-theme] .lap-panda{display:none !important;}
+  html[data-theme] .hero .brand{gap:18px;align-items:center;}
+  html[data-theme] .title-block h1{display:none;}
+  html[data-theme] .lap-hello{display:none !important;}
+  html[data-theme] .title-block p#date-label{display:block !important;font-size:14px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--muted);margin:0;}
+  html[data-theme] .title-block p#date-label::before{display:none;}
+  html[data-theme] .app .hero .hero-actions,html[data-theme] .app .hero .menu-btn{display:none !important;}
+
+  /* progress card sits at the top of the right column */
+  html[data-theme] .app .prog-pin{grid-column:2;grid-row:1;position:static !important;padding:26px 0 0 !important;align-self:stretch;}
+  html[data-theme] .app .prog-pin .progress-hero{margin:0;height:auto;}
+
+  /* tabs + date strip stay at the top of the main column while scrolling */
+  html[data-theme] .app #sticky-top{grid-column:1;grid-row:2;position:sticky !important;top:0 !important;z-index:40;background:var(--bg);padding-bottom:10px;}
+  html[data-theme] .nav-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:none;padding:12px 0 10px;overflow:visible;}
+  html[data-theme] .nav-tab{flex:none;width:100%;padding:11px 8px;font-size:16px;}
+  html[data-theme] .strip-row{padding:0;}
+
+  /* page content */
+  html[data-theme] .app .view-panel{grid-column:1;grid-row:3;min-width:0;}
+  html[data-theme] #sections{gap:16px;}
+  html[data-theme] #sections .section-card{margin:0;}
+  /* habit rows always visible on a big screen (no need to expand each card) */
+  html[data-theme] #sections .section-card.collapsed .habit-item{display:flex;}
+  html[data-theme] #sections .section-card.collapsed .card-add{display:flex;}
+  html[data-theme] #sections .section-card .sec-caret{display:none;}
+
+  /* right panel: schedule + to-do for today */
+  html[data-theme] .lap-side{display:flex;flex-direction:column;gap:16px;grid-column:2;grid-row:2 / span 2;position:sticky;top:16px;}
+  .lap-card{background:var(--surface);border:2px solid var(--ink);border-radius:22px;box-shadow:3px 4px 0 var(--shc);padding:16px 18px;}
+  .lap-card h3{font:800 12px 'Figtree',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 6px;
+    display:flex;align-items:center;justify-content:space-between;cursor:pointer;}
+  .lap-card h3 small{font-size:11px;letter-spacing:0;text-transform:none;font-weight:800;color:var(--accent);}
+  .lap-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1.5px dashed rgba(32,29,20,.2);font:700 14px 'Figtree',sans-serif;color:var(--text);}
+  .lap-row b{flex:0 0 74px;font-weight:800;font-size:13px;}
+  .lap-row .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .lap-row.done .t{text-decoration:line-through;opacity:.5;}
+  .lap-chk{flex:0 0 20px;width:20px;height:20px;border:2px solid var(--ink);border-radius:6px;background:var(--surface2);cursor:pointer;padding:0;}
+  .lap-row.done .lap-chk{background:var(--green,#1f9d5c);}
+  .lap-empty{padding:10px 0 4px;font:600 13px 'Figtree',sans-serif;color:var(--muted);border-top:1.5px dashed rgba(32,29,20,.2);}
+
+  /* Stats / Progress / Settings / Notifications: full width, no side panel */
+  html[data-theme] .app:has(:is(#panel-analytics,#panel-achievements,#panel-settings,#panel-notif).active) .lap-side{display:none;}
+  html[data-theme] .app:has(:is(#panel-analytics,#panel-achievements,#panel-settings,#panel-notif).active) .view-panel{grid-column:1 / -1;}
+  html[data-theme] .app:has(:is(#panel-analytics,#panel-achievements,#panel-settings,#panel-notif).active) .hero{display:none !important;}
+  html[data-theme] .app:has(:is(#panel-analytics,#panel-achievements,#panel-settings,#panel-notif).active) :is(.lap-panda,.lap-hello,#date-label){display:none;}
+  html[data-theme] .app:has(:is(#panel-analytics,#panel-achievements,#panel-settings,#panel-notif).active) .hero-top{justify-content:flex-end;}
+  html[data-theme] .app:has(:is(#panel-analytics,#panel-achievements,#panel-settings,#panel-notif).active) .prog-pin{display:none;}
+  html[data-theme] .app:has(:is(#panel-analytics,#panel-achievements,#panel-settings,#panel-notif).active) #sticky-top{display:none;}
+  html[data-theme] #panel-achievements .pg-wrap,html[data-theme] #panel-settings .pg-wrap,html[data-theme] #panel-notif .pg-wrap{padding-bottom:40px;}
+  html[data-theme] #panel-settings .pg-wrap,html[data-theme] #panel-notif .pg-wrap{max-width:720px;}
+  html[data-theme] .ach-grid{grid-template-columns:repeat(3,1fr);}
+  html[data-theme] .pg-wrap{padding-left:0;padding-right:0;}
+  html[data-theme] .app .footer-area{grid-column:1 / -1;grid-row:4;}
+  /* quick-add dial: open it around the sidebar's Add button */
+  /* keep the menu button inside the window on the full-width pages */
+  html[data-theme] .app:has(:is(#panel-analytics,#panel-achievements,#panel-settings,#panel-notif).active) .hero .menu-btn{margin:0 24px 0 0 !important;}
+  html[data-theme] .notes-wrap{padding:6px 0 0 !important;}
+  html[data-theme] .notes-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  html[data-theme] .notes-list .notes-empty{grid-column:1 / -1;}
+
+  /* Planner: its own two cards already show schedule + to-do, so the side panel steps aside and the cards use the width */
+  html[data-theme] .planner-wrap{padding:8px 0 0;}
+  html[data-theme] .pl-tabs{max-width:none;margin:0;gap:16px;}
+  html[data-theme] .pl-tab{aspect-ratio:auto;min-height:340px;padding:18px;}
+  html[data-theme] .app:has(#panel-planner.active) .lap-side{display:none;}
+  html[data-theme] .app:has(#panel-planner.active) .view-panel{grid-column:1 / -1;}
+
+  /* panda card (moved here from the Progress page) sits on top of the Home / Planner / Notes pages */
+  html[data-theme] .lap-appr-slot{display:block;margin-top:6px;}
+  html[data-theme] .lap-appr-slot .appreciation{display:flex !important;margin:0 !important;padding:14px 22px 14px 14px;gap:16px;align-items:center;}
+  html[data-theme] .lap-appr-slot .appr-mascot{width:92px;height:92px;margin:-8px 0 -8px -2px;}
+  html[data-theme] .lap-appr-slot .appr-text{border-left:2px solid var(--ink);padding-left:18px;}
+  html[data-theme] .lap-appr-slot .appr-title{font-size:24px;}
+  html[data-theme] .lap-appr-slot .appr-sub{font-size:15px;}
+
+  /* Add new: a tidy panel that pops up above the sidebar button (replaces the round dial) */
+  html[data-theme] #quick-add.quick-add{position:fixed !important;left:14px !important;top:auto !important;bottom:92px !important;width:300px !important;height:auto !important;
+    max-height:calc(100vh - 120px);overflow-y:auto;padding:14px 14px 12px !important;display:block !important;clip-path:none !important;touch-action:auto;
+    background:var(--surface) !important;border:2px solid var(--ink) !important;border-radius:22px !important;box-shadow:4px 5px 0 var(--shc) !important;
+    transform-origin:50% 100%;animation:lapFlyIn .28s cubic-bezier(.2,.9,.3,1.25);z-index:70;}
+  html[data-theme] #quick-add.quick-add[hidden]{display:none !important;}
+  html[data-theme] #quick-add::before,html[data-theme] #quick-add::after{display:none !important;}
+  html[data-theme] #quick-add .qa-circles{position:static !important;display:flex !important;flex-direction:column;gap:9px;padding:0 !important;overflow:visible !important;}
+  html[data-theme] #quick-add .qa-circles::before{content:'Your tabs · click one to edit';display:block;font:800 11px 'Figtree',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 2px 2px;}
+  html[data-theme] #quick-add .qa-item{position:relative !important;left:auto !important;top:auto !important;visibility:visible !important;width:100% !important;height:auto !important;margin:0 !important;
+    opacity:0;animation:lapRowIn .3s ease forwards;}
+  html[data-theme] #quick-add .qa-item:nth-child(1){animation-delay:.04s}html[data-theme] #quick-add .qa-item:nth-child(2){animation-delay:.08s}
+  html[data-theme] #quick-add .qa-item:nth-child(3){animation-delay:.12s}html[data-theme] #quick-add .qa-item:nth-child(4){animation-delay:.16s}
+  html[data-theme] #quick-add .qa-item:nth-child(n+5){animation-delay:.2s}
+  html[data-theme] #quick-add .qa-circle{width:100% !important;height:48px !important;border-radius:15px !important;display:flex;align-items:center;justify-content:flex-start;gap:14px;
+    padding:0 46px 0 16px;font-size:22px;box-shadow:2px 3px 0 var(--shc) !important;cursor:pointer;transition:transform .12s;}
+  html[data-theme] #quick-add .qa-circle:hover{transform:translate(-1px,-1px);}
+  html[data-theme] #quick-add .qa-circle .qa-lbl{display:block;font:800 15px 'Figtree',sans-serif;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  html[data-theme] #quick-add .qa-circle.qa-new{background:var(--surface) !important;border-style:dashed;font-size:22px;}
+  html[data-theme] #quick-add .qa-minus{top:50%;right:12px;margin-top:-11px;}
+}
+@keyframes lapFlyIn{from{opacity:0;transform:translateY(18px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes lapRowIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.lap-appr-slot{display:none;}
 </style>
 <script id="v33-native-bars">
 /* Android app: colour the status bar + navigation bar like the page (follows light/dark) */
@@ -5761,6 +5908,65 @@ html.kb-up .add-modal,html.kb-up .event-modal{max-height:100% !important;}
   new MutationObserver(function(){setTimeout(go,450);}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   window.addEventListener('load',function(){setTimeout(go,300);setTimeout(go,1500);});
   document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(go,200);});
+})();
+</script>
+
+<script>
+/* Laptop right panel (today's schedule + to-do). Reads the same data as the Planner tab; shown only by the laptop CSS. */
+(function(){
+  var side=document.getElementById('lap-side'); if(!side) return;
+  var last='';
+  function E(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function greet(){
+    var h=new Date().getHours(), g=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+    var el=document.getElementById('lap-hello'); var n='Chief'; try{n=USER_NAME||'Chief';}catch(_){}
+    if(el) el.textContent=g+', '+n;
+  }
+  function paint(){
+    var dk, d;
+    try{ dk=dateKey(new Date()); d=(plannerData&&plannerData[dk])||{}; }catch(_){ return; }
+    var sc=(d.schedule||[]).slice().sort(function(a,b){return (a.time||'99').localeCompare(b.time||'99');});
+    var po={high:0,med:1,low:2};
+    var td=(d.todos||[]).slice().sort(function(a,b){return ((a.checked?1:0)-(b.checked?1:0))||((po[a.priority]!=null?po[a.priority]:1)-(po[b.priority]!=null?po[b.priority]:1));});
+    var sig=JSON.stringify([dk,sc.map(function(i){return [i.id,i.time,i.title];}),td.map(function(t){return [t.id,t.title,t.checked];})]);
+    if(sig===last) return; last=sig;
+    var sh=sc.length?sc.slice(0,8).map(function(i){return '<div class="lap-row"><b>'+(i.time?fmtTime(i.time):'Anytime')+'</b><span class="t">'+E(i.title)+'</span></div>';}).join(''):'<div class="lap-empty">Nothing planned yet</div>';
+    var th=td.length?td.slice(0,10).map(function(t){return '<div class="lap-row'+(t.checked?' done':'')+'"><button type="button" class="lap-chk" data-id="'+E(t.id)+'" aria-label="Toggle task"></button><span class="t">'+E(t.title)+'</span></div>';}).join(''):'<div class="lap-empty">No tasks yet</div>';
+    side.innerHTML='<div class="lap-card"><h3 data-go="planner">⏰ Schedule<small>'+sc.length+' today</small></h3>'+sh+'</div>'+
+                   '<div class="lap-card"><h3 data-go="planner">✦ To-do<small>'+td.filter(function(t){return !t.checked;}).length+' left</small></h3>'+th+'</div>';
+  }
+  side.addEventListener('click',function(e){
+    var h=e.target.closest('h3[data-go]'); if(h){ try{switchView('planner');}catch(_){} return; }
+    var b=e.target.closest('.lap-chk'); if(b){ try{toggleTodo(dateKey(new Date()),b.getAttribute('data-id'));}catch(_){} last=''; paint(); }
+  });
+  var _r=window.renderPlannerView;
+  if(typeof _r==='function'){ window.renderPlannerView=function(){ var x=_r.apply(this,arguments); last=''; paint(); return x; }; }
+  greet(); paint();
+  setInterval(function(){ greet(); paint(); },1500);
+})();
+</script>
+<script>
+/* Laptop only: show the panda card at the top of Home/Planner/Notes (it lives on the Progress page on phones), and close the Add panel on outside click / Esc */
+(function(){
+  var mq=window.matchMedia('(min-width:1100px) and (hover:hover) and (pointer:fine)');
+  var card=document.getElementById('appreciation'), slot=document.getElementById('lap-appr-slot'), grid=document.getElementById('ach-grid');
+  function place(){
+    if(!card||!slot||!grid) return;
+    if(mq.matches){ if(card.parentNode!==slot) slot.appendChild(card); }
+    else if(card.parentNode===slot){ grid.parentNode.insertBefore(card,grid); }
+  }
+  place();
+  if(mq.addEventListener) mq.addEventListener('change',place); else if(mq.addListener) mq.addListener(place);
+  function closeAdd(){
+    var box=document.getElementById('quick-add'), b=document.getElementById('nav-add');
+    if(box&&!box.hidden&&b&&mq.matches) b.click();
+  }
+  document.addEventListener('mousedown',function(e){
+    var box=document.getElementById('quick-add'); if(!box||box.hidden||!mq.matches) return;
+    if(e.target.closest('#quick-add')||e.target.closest('#nav-add')||e.target.closest('#tab-pop')) return;
+    closeAdd();
+  });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ var pop=document.getElementById('tab-pop'); if(!pop||pop.hidden) closeAdd(); } });
 })();
 </script>
 </body>

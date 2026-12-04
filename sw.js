@@ -3,7 +3,7 @@
      on the next open (cache is only a fallback when offline).
    - Handles push + notification taps.
    If you already have your own sw.js with push logic, keep yours instead of this one. */
-const CACHE = 'sprintly-shell-v32';
+const CACHE = 'sprintly-shell-v36';
 // third-party files the app needs to start offline (login library, fonts)
 const EXTRA = ['cdn.jsdelivr.net', 'unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
