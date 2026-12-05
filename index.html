@@ -808,8 +808,9 @@ body:has(#login:not(.hide)){overflow:hidden;}
 html.welcoming #welcome,#welcome.on{display:flex;}
 html.welcoming #splash{display:none;}
 /* signed-in visits skip the logo splash: the welcome loader is the only intro */
-html.has-session #splash{display:none;}
-html.has-session #welcome{display:flex;}
+/* v37: returning visits show the logo splash straight away - no welcome-back loader */
+html.has-session:not(.welcoming) #welcome{display:none !important;}
+html.has-session.welcoming #splash{display:none;}
 html.welcoming body,body:has(#welcome.on){overflow:hidden;}
 #welcome.out{opacity:0;visibility:hidden;pointer-events:none;}
 .wl-orb{position:relative;width:136px;height:136px;display:grid;place-items:center;}
@@ -1042,11 +1043,20 @@ body.pl-lock{overflow:hidden;}
 .nf-btn{background:none;border:0;color:var(--accent);font:900 14px 'Figtree',sans-serif;cursor:pointer;padding:8px 4px;}
 .nf-btn.del{color:#E5604D;}
 .note-full .note-title,.note-full .note-body{width:100%;background:transparent;border:0;outline:none;color:var(--text);font-family:'Figtree',sans-serif;padding:0;}
-.note-full .note-title{font-size:22px;font-weight:800;margin-bottom:10px;}
-.note-full .note-body{flex:1 1 auto;font-size:16px;font-weight:600;line-height:1.55;resize:none;}
+.note-full .note-title{display:block;font-size:30px;font-weight:900;line-height:1.15;letter-spacing:-.01em;margin-bottom:12px;resize:none;overflow:hidden;}
+.note-full .nf-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;}
+.note-full .note-body{flex:0 0 auto;min-height:46vh;font-size:16px;font-weight:600;line-height:1.55;resize:none;overflow:hidden;}
+.nf-imgs{display:flex;flex-direction:column;gap:10px;margin:0 0 12px;}
+.nf-imgs:empty{display:none;}
+.nf-img{position:relative;border-radius:14px;overflow:hidden;border:2px solid var(--ink,var(--border));background:var(--surface);}
+.nf-img img{display:block;width:100%;height:auto;max-height:60vh;object-fit:contain;cursor:zoom-in;}
+.nf-img .nf-x{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:2px solid var(--ink,#201D14);background:var(--fill,#DE3C31);color:#fff;font:900 16px/1 'Figtree',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}
+.nf-lb{position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:16px;}
+.nf-lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;}
+.note-card .nc-img{flex:0 0 auto;font-size:15px;}
 .note-full .note-title::placeholder,.note-full .note-body::placeholder{color:var(--muted);font-weight:600;}
 .notes-empty{grid-column:1/-1;text-align:center;color:var(--muted);font-size:13px;font-weight:700;padding:30px 12px;}
-@media (pointer:coarse){.note-full .note-title,.note-full .note-body,.notes-search{font-size:16px;}}
+@media (pointer:coarse){.note-full .note-body,.notes-search{font-size:16px;}}
 
 /* ── ORBIT CLOCK (schedule time picker) ── */
 .oc{margin:2px 0 4px;}
@@ -2531,6 +2541,7 @@ function syncTodayBtn(){
     visible=p.left>=r.left&&p.right<=r.right;
   }
   b.classList.toggle('show',!visible);
+  strip.classList.toggle('snap-start',!visible);
 }
 (function(){
   const strip=document.getElementById('day-strip');
@@ -4595,26 +4606,97 @@ init();
   try{notes=JSON.parse(STORE.getItem(KEY)||'[]'); if(!Array.isArray(notes)) notes=[];}catch(e){notes=[];}
   var list=document.getElementById('notes-list'),
       search=document.getElementById('notes-search');
-  function save(){ try{STORE.setItem(KEY,JSON.stringify(notes));}catch(e){} cloudPush('chiefNotesV1'); }
+  function save(){ var ok=true; try{STORE.setItem(KEY,JSON.stringify(notes));}catch(e){ok=false;} if(ok) cloudPush('chiefNotesV1'); return ok; }
   function fmt(ts){
     var d=new Date(ts); if(isNaN(d)) return '';
     return d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
   }
   function find(id){ for(var i=0;i<notes.length;i++) if(notes[i].id===id) return notes[i]; return null; }
   var full=document.createElement('div'); full.className='note-full'; full.id='note-full';
-  full.innerHTML='<div class="nf-bar"><button type="button" class="nf-btn" id="nf-back">‹ Back</button><button type="button" class="nf-btn del" id="nf-del">Delete</button></div>'+
-    '<input class="note-title" id="nf-title" type="text" maxlength="80" placeholder="Title" aria-label="Note title">'+
-    '<textarea class="note-body" id="nf-body" placeholder="Write your note…" aria-label="Note text"></textarea>';
+  full.innerHTML='<div class="nf-bar"><button type="button" class="nf-btn" id="nf-back">‹ Back</button><button type="button" class="nf-btn" id="nf-add-img">🖼 Image</button><button type="button" class="nf-btn del" id="nf-del">Delete</button></div>'+
+    '<div class="nf-scroll" id="nf-scroll">'+
+    '<textarea class="note-title" id="nf-title" rows="1" maxlength="80" placeholder="Title" aria-label="Note title"></textarea>'+
+    '<div class="nf-imgs" id="nf-imgs"></div>'+
+    '<textarea class="note-body" id="nf-body" placeholder="Write your note… (you can paste images here)" aria-label="Note text"></textarea></div>'+
+    '<input type="file" id="nf-file" accept="image/*" multiple hidden>';
   document.body.appendChild(full);
-  var nfT=full.querySelector('#nf-title'), nfB=full.querySelector('#nf-body'), cur=null;
+  var nfT=full.querySelector('#nf-title'), nfB=full.querySelector('#nf-body'), nfI=full.querySelector('#nf-imgs'), nfF=full.querySelector('#nf-file'), cur=null;
+  var MAX_IMGS=10;
+  function grow(el){ el.style.height='auto'; el.style.height=el.scrollHeight+'px'; }
+  function growAll(){ grow(nfT); grow(nfB); }
+  function hasContent(n){ return !!(n.title||n.body||(n.imgs&&n.imgs.length)); }
+  function lightbox(src){
+    var lb=document.createElement('div'); lb.className='nf-lb'; var im=document.createElement('img'); im.src=src; lb.appendChild(im);
+    lb.addEventListener('click',function(){ if(lb.parentNode) lb.parentNode.removeChild(lb); }); document.body.appendChild(lb);
+  }
+  function drawImgs(){
+    nfI.textContent='';
+    ((cur&&cur.imgs)||[]).forEach(function(src,i){
+      var d=document.createElement('div'); d.className='nf-img';
+      var im=document.createElement('img'); im.src=src; im.alt='Pasted image'; im.addEventListener('click',function(){ lightbox(src); });
+      var x=document.createElement('button'); x.type='button'; x.className='nf-x'; x.textContent='\u2715'; x.setAttribute('aria-label','Remove image');
+      x.addEventListener('click',function(){
+        askConfirm({icon:'\uD83D\uDDBC\uFE0F',title:'Remove this image?',message:'It will be removed from this note.',confirmText:'Remove',cancelText:'Keep it',danger:true}).then(function(yes){
+          if(yes&&cur&&cur.imgs){ cur.imgs.splice(i,1); if(!cur.imgs.length) delete cur.imgs; cur.ts=Date.now(); save(); drawImgs(); }
+        });
+      });
+      d.appendChild(im); d.appendChild(x); nfI.appendChild(d);
+    });
+  }
+  /* shrink a pasted / picked image so notes stay light (max 1280px, JPEG) */
+  function shrink(file,cb){
+    var url=URL.createObjectURL(file), im=new Image();
+    im.onload=function(){
+      var k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight)), c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round(im.naturalWidth*k)); c.height=Math.max(1,Math.round(im.naturalHeight*k));
+      var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height);
+      URL.revokeObjectURL(url); cb(c.toDataURL('image/jpeg',0.8));
+    };
+    im.onerror=function(){ URL.revokeObjectURL(url); cb(null); };
+    im.src=url;
+  }
+  function addFiles(files){
+    if(!cur) return;
+    var list=Array.prototype.slice.call(files).filter(function(f){return /^image\//.test(f.type);});
+    (function next(){
+      var f=list.shift(); if(!f||!cur) return;
+      if((cur.imgs||[]).length>=MAX_IMGS){ showToast('Up to '+MAX_IMGS+' images per note'); return; }
+      shrink(f,function(data){
+        if(!data){ showToast('Could not read that image'); return next(); }
+        if(!cur) return;
+        (cur.imgs=cur.imgs||[]).push(data);
+        if(notes.indexOf(cur)<0) notes.unshift(cur);
+        cur.ts=Date.now();
+        if(!save()){ cur.imgs.pop(); if(!cur.imgs.length) delete cur.imgs; showToast('Not enough storage for this image'); }
+        drawImgs(); next();
+      });
+    })();
+  }
+  function onPaste(e){
+    var cd=e.clipboardData; if(!cd) return;
+    var files=[], i;
+    if(cd.files&&cd.files.length) for(i=0;i<cd.files.length;i++) if(/^image\//.test(cd.files[i].type)) files.push(cd.files[i]);
+    if(!files.length&&cd.items) for(i=0;i<cd.items.length;i++){ var it=cd.items[i]; if(it.kind==='file'&&/^image\//.test(it.type)){ var f=it.getAsFile(); if(f) files.push(f); } }
+    if(!files.length) return;
+    var txt=''; try{txt=cd.getData('text/plain');}catch(_){}
+    if(txt&&txt.trim()) return;          // a normal text paste stays a text paste
+    e.preventDefault(); addFiles(files);
+  }
+  nfB.addEventListener('paste',onPaste); nfT.addEventListener('paste',onPaste);
+  full.querySelector('#nf-add-img').addEventListener('click',function(){ nfF.click(); });
+  nfF.addEventListener('change',function(){ addFiles(nfF.files); nfF.value=''; });
+  full.querySelector('#nf-scroll').addEventListener('click',function(e){ if(e.target===this) nfB.focus(); });
+  nfT.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); nfB.focus(); } });
+  nfT.addEventListener('input',function(){ if(/\n/.test(nfT.value)) nfT.value=nfT.value.replace(/\n/g,' '); grow(nfT); });
+  nfB.addEventListener('input',function(){ grow(nfB); });
   function openNote(n){
-    cur=n; nfT.value=n.title||''; nfB.value=n.body||''; full.classList.add('open');
-    setTimeout(function(){ (n.title||n.body?nfB:nfT).focus(); },60);
+    cur=n; nfT.value=n.title||''; nfB.value=n.body||''; full.classList.add('open'); drawImgs(); growAll();
+    setTimeout(function(){ growAll(); (n.title||n.body||(n.imgs&&n.imgs.length)?nfB:nfT).focus(); },60);
   }
   function closeNote(){
     full.classList.remove('open');
     if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
-    if(cur&&!cur.title&&!cur.body){ notes=notes.filter(function(x){return x.id!==cur.id;}); save(); }
+    if(cur&&!hasContent(cur)){ notes=notes.filter(function(x){return x.id!==cur.id;}); save(); }
     cur=null; render();
   }
   function touch(){ if(!cur) return; if(notes.indexOf(cur)<0) notes.unshift(cur); cur.title=nfT.value; cur.body=nfB.value; cur.ts=Date.now(); save(); }
@@ -4627,9 +4709,9 @@ init();
       notes=notes.filter(function(x){return x.id!==n.id;}); save(); cur=null;
       full.classList.remove('open'); render();
     }
-    if(!(n.title||n.body)){ go(); return; }
+    if(!hasContent(n)){ go(); return; }
     askConfirm({icon:'\uD83D\uDDD1\uFE0F',title:'Delete this note?',
-      message:(n.title?'\u201C'+n.title+'\u201D':'This note')+' will be removed. This can\u2019t be undone.',
+      message:(n.title?'\u201C'+n.title+'\u201D':'This note')+' will be removed'+((n.imgs&&n.imgs.length)?', including its image'+(n.imgs.length>1?'s':''):'')+'. This can\u2019t be undone.',
       confirmText:'Delete',cancelText:'Keep it',danger:true}).then(function(yes){ if(yes&&cur===n) go(); });
   });
   window.__closeNote=function(){ if(full.classList.contains('open')){ closeNote(); return true; } return false; };
@@ -4640,10 +4722,12 @@ init();
     var dot=document.createElement('i'); dot.className='nc-dot'; dot.style.background=DOTS[h%3];
     var m=document.createElement('div'); m.className='nc-main';
     var t=document.createElement('div'); t.className='nc-title'+(n.title?'':' ph'); t.textContent=n.title||'Untitled';
-    var b=document.createElement('div'); b.className='nc-body'+(n.body?'':' ph'); b.textContent=(n.body||'No text').replace(/\s+/g,' ');
+    var b=document.createElement('div'); b.className='nc-body'+((n.body||(n.imgs&&n.imgs.length))?'':' ph'); b.textContent=(n.body||(n.imgs&&n.imgs.length?'':'No text')).replace(/\s+/g,' ');
     m.appendChild(t); m.appendChild(b);
     var dt=document.createElement('div'); dt.className='note-date'; dt.textContent=fmtShort(n.ts);
-    c.appendChild(dot); c.appendChild(m); c.appendChild(dt);
+    c.appendChild(dot); c.appendChild(m);
+    if(n.imgs&&n.imgs.length){ var ic=document.createElement('span'); ic.className='nc-img'; ic.textContent='\uD83D\uDDBC'+(n.imgs.length>1?n.imgs.length:''); ic.setAttribute('aria-label',n.imgs.length+' image'+(n.imgs.length>1?'s':'')); c.appendChild(ic); }
+    c.appendChild(dt);
     c.addEventListener('click',function(){ openNote(n); });
     return c;
   }
@@ -4679,9 +4763,10 @@ init();
   // painting, not from page load) and the page has finished loading, then fades out.
   (function(){
     var splash=document.getElementById('splash'); if(!splash) return;
-    if(document.documentElement.classList.contains('has-session')){ if(splash.parentNode) splash.parentNode.removeChild(splash); return; }
+    var rc=document.documentElement.classList;
+    if(rc.contains('has-session')&&rc.contains('welcoming')){ if(splash.parentNode) splash.parentNode.removeChild(splash); return; }   // post-login: the welcome screen plays instead
     var done=false, t0=null, loaded=(document.readyState==='complete'), timer=null, tries=0;
-    var HOLD=2600; // the name stamp ends ~1.6s after the start; keep a short beat after it
+    var HOLD=rc.contains('has-session')?1700:2600; // returning visit: leave as soon as the name stamp has landed (~1.6s)
     function hide(){
       if(done) return; done=true;
       splash.classList.add('hide');
@@ -4727,23 +4812,9 @@ init();
   window.luWelcome=function(name){ try{sessionStorage.setItem(FLAG,name||'Chief');}catch(e){} fill(name); w.classList.add('on'); };
   window.luWelcomeCancel=function(){ try{sessionStorage.removeItem(FLAG);}catch(e){} w.classList.remove('on'); };
   var name=null; try{name=sessionStorage.getItem(FLAG);}catch(e){}
-  // returning visit (already signed in): logo splash first, then the welcome-back loader, then the app
+  // returning visit (already signed in): no loader, the logo splash is the only intro
   if(!name&&document.documentElement.classList.contains('has-session')){
-    var sess=null; try{sess=JSON.parse(localStorage.getItem('levelupSession')||sessionStorage.getItem('levelupSession')||'null');}catch(e){}
-    fill((sess&&sess.name)||'Chief');
-    document.getElementById('wl-pre').textContent='Welcome back, ';
-    document.querySelector('.wl-steps span').textContent='Signing you back in…';
-    var sp=document.getElementById('splash'), started=false;
-    function start(){ if(started) return; started=true; w.classList.add('on'); setTimeout(done,3000); }
-    function done(){
-      if(fin) return; fin=true;
-      w.classList.add('on','out');
-      setTimeout(function(){ if(w.parentNode) w.parentNode.removeChild(w); },800);
-    }
-    if(sp&&!sp.classList.contains('hide')&&sp.parentNode){
-      new MutationObserver(function(m,o){ if(sp.classList.contains('hide')){ o.disconnect(); start(); } }).observe(sp,{attributes:true,attributeFilter:['class']});
-      setTimeout(start,7500);
-    } else start();
+    if(w.parentNode) w.parentNode.removeChild(w);
     return;
   }
   if(!name||!document.documentElement.classList.contains('welcoming')) return;
@@ -5447,7 +5518,7 @@ init();
 (function(){
   var strip=document.getElementById('day-strip'), btn=document.getElementById('today-btn');
   if(!strip||!btn) return;
-  var EDGE=72;   // right edge of the Today button, measured from the strip's left
+  var EDGE=9;   // pills only flip once they pass the spot right next to the Today button
   var ZONE=64;   // distance over which the flip plays
   var tick=0;
   function reset(el){ if(el._f){el.style.transform='';el.style.opacity='';el._f=0;} }
@@ -5741,7 +5812,8 @@ html{height:100%;min-height:100%;background:var(--bg);-webkit-text-size-adjust:1
 body{min-height:100vh;min-height:100dvh;background:var(--bg);}
 /* the navbar is positioned from the bottom edge only (no JS pixel offsets) */
 .bnav{top:auto !important;bottom:max(12px,env(safe-area-inset-bottom,0px)) !important;}
-.quick-add{top:auto !important;}
+#quick-add .qa-lbl{display:none;}   /* tab names only show in the desktop panel; the phone dial shows just the icons */
+/* v37: removed `.quick-add{top:auto !important}` - it overrode the dial's JS-set top and pushed the dial below the screen */
 /* pop-ups / sheets cover the full screen and use the real (dynamic) height */
 .add-modal-overlay,.event-modal-overlay{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100vh;height:100dvh;}
 .add-modal,.event-modal{max-height:92vh;max-height:92dvh;}
@@ -5887,6 +5959,39 @@ html.kb-up .add-modal,html.kb-up .event-modal{max-height:100% !important;}
   html[data-theme] #quick-add .qa-circle.qa-new{background:var(--surface) !important;border-style:dashed;font-size:22px;}
   html[data-theme] #quick-add .qa-minus{top:50%;right:12px;margin-top:-11px;}
 }
+
+/* ── PREVIEW v37: panda + progress aligned & pinned; only habit cards scroll; right panel scrolls only if needed ── */
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){
+  :root{--lap-hero-h:170px;--lap-card-h:112px;}
+  html[data-theme] .app:not(:has(:is(#panel-analytics,#panel-achievements,#panel-settings,#panel-notif).active)) .hero{position:sticky !important;top:0 !important;z-index:42;background:var(--bg);padding:22px 0 8px !important;}
+  html[data-theme] body,html[data-theme] .app{overflow:clip !important;}
+  html[data-theme] .app :is(#panel-day,#panel-planner,#panel-notes).active{min-height:calc(100vh - 90px);}
+  html[data-theme] .app .prog-pin .progress-hero{margin-top:1px !important;}
+  html[data-theme] .lap-appr-slot{margin-top:6px;}
+  html[data-theme] .lap-appr-slot .appreciation{height:var(--lap-card-h);box-sizing:border-box;}
+  html[data-theme] .app .prog-pin{position:sticky !important;top:0 !important;z-index:42;background:var(--bg);padding:22px 0 8px !important;align-self:start;}
+  html[data-theme] .app .prog-pin::before{content:'\00a0';display:block;font:800 14px 'Figtree',sans-serif;margin-bottom:7px;}
+  html[data-theme] .app .prog-pin .progress-hero{height:var(--lap-card-h);box-sizing:border-box;margin:0;align-items:center;}
+  html[data-theme] .app #sticky-top{top:var(--lap-hero-h) !important;}
+  html[data-theme] .lap-side{top:calc(var(--lap-hero-h) + 4px);max-height:calc(100vh - var(--lap-hero-h) - 20px);overflow-y:auto;overscroll-behavior:auto;
+    padding:0 6px 8px 0;scrollbar-width:thin;scrollbar-color:var(--ink) transparent;}
+}
+
+/* ── PREVIEW: desktop date-strip arrows ── */
+.lap-arrow{display:none;}
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){
+  html[data-theme] .strip-row{position:relative;padding:0 84px 0 0 !important;}
+  html[data-theme] .strip-row .day-strip{scroll-behavior:smooth;}
+  html[data-theme] .lap-arrow{display:flex;position:absolute;top:34px;width:34px;height:42px;align-items:center;justify-content:center;z-index:5;cursor:pointer;
+    background:var(--surface);color:var(--text);border:2px solid var(--ink);border-radius:12px;box-shadow:2px 3px 0 var(--shc);font:900 22px/1 'Figtree',sans-serif;padding:0 0 3px;}
+  html[data-theme] .lap-arrow:hover{background:var(--fill);color:#fff;}
+  html[data-theme] .lap-arrow:active{transform:translate(1px,2px);box-shadow:none;}
+  html[data-theme] .lap-arrow.l{right:42px;left:auto;}html[data-theme] .lap-arrow.r{right:0;}
+}
+
+/* DATE STRIP: when the Today button shows, days settle right next to it (no gap, no half-turned day) */
+.strip-row .day-strip.snap-start{scroll-padding-left:73px;scroll-snap-type:x proximity;}
+.strip-row .day-strip.snap-start .day-pill{scroll-snap-align:start;}
 @keyframes lapFlyIn{from{opacity:0;transform:translateY(18px) scale(.92)}to{opacity:1;transform:none}}
 @keyframes lapRowIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .lap-appr-slot{display:none;}
@@ -5967,6 +6072,28 @@ html.kb-up .add-modal,html.kb-up .event-modal{max-height:100% !important;}
     closeAdd();
   });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ var pop=document.getElementById('tab-pop'); if(!pop||pop.hidden) closeAdd(); } });
+})();
+</script>
+
+<script>
+/* PREVIEW: measure the pinned top row so the tabs/date strip and right panel sit right under it */
+(function(){
+  var h=document.querySelector('.app .hero'); if(!h) return;
+  function set(){ var v=Math.round(h.getBoundingClientRect().height); if(v>60) document.documentElement.style.setProperty('--lap-hero-h',v+'px'); }
+  if(window.ResizeObserver) new ResizeObserver(set).observe(h);
+  window.addEventListener('resize',set); setInterval(set,1500); set();
+})();
+</script>
+
+<script>
+/* PREVIEW: arrows + mouse wheel for the date strip (laptop only) */
+(function(){
+  var strip=document.getElementById('day-strip'); if(!strip) return; var row=strip.parentElement;
+  var mq=window.matchMedia('(min-width:1100px) and (hover:hover) and (pointer:fine)');
+  function mk(c,t,d){var b=document.createElement('button');b.type='button';b.className='lap-arrow '+c;b.textContent=t;b.setAttribute('aria-label',d>0?'Later days':'Earlier days');
+    b.onclick=function(){strip.scrollBy({left:d*strip.clientWidth*0.8,behavior:'smooth'});};row.appendChild(b);}
+  mk('l','‹',-1); mk('r','›',1);
+  strip.addEventListener('wheel',function(e){ if(!mq.matches) return; if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){ strip.scrollLeft+=e.deltaY; e.preventDefault(); } },{passive:false});
 })();
 </script>
 </body>
