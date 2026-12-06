@@ -1952,6 +1952,22 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
       <div class="lg-mc lg-mc3"><b>43%</b><span>TODAY'S PROGRESS</span></div>
     </div>
   </div>
+  <div class="lg-card" id="ac-card">
+    <div class="lg-brand">
+      <span class="logo-img" role="img" aria-label="Sprintly"></span>
+      <h2 id="ac-title">Welcome back<span></span></h2>
+      <p id="ac-sub">Choose an account to continue.</p>
+    </div>
+    <div class="lg-sheet">
+      <div class="lg-saved-h" id="ac-h">Saved accounts</div>
+      <div class="lg-saved-list" id="ac-list"></div>
+      <button class="lg-add" id="ac-add" type="button"><span class="lg-add-ic">+</span><span id="ac-add-t">Use another account</span></button>
+      <div class="lg-or" id="lg-or-g">or</div>
+    <button class="lg-google" id="lg-google" type="button"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C1 16.4 0 20.1 0 24s1 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span>Continue with Google</span></button>
+      <div class="lg-err" id="ac-err" role="alert"></div>
+      <div class="lg-ac-note" id="ac-note"><span id="ac-note-t">Saved on this device only. Tap × to remove an account.</span></div>
+    </div>
+  </div>
   <form class="lg-card" id="lg-form" novalidate autocomplete="on">
     <div class="lg-brand">
       <span class="logo-img" role="img" aria-label="Sprintly"></span>
@@ -1959,17 +1975,17 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
       <p id="lg-sub">Sign in to continue levelling up.</p>
     </div>
     <div class="lg-sheet">
+    <div class="lg-back" id="lg-back" hidden style="display:none"><button type="button" id="lg-back-btn">← Back</button></div>
     <label class="lg-field" id="lg-name-wrap" hidden><span>Name</span><input class="lg-input" id="lg-name" type="text" placeholder="What should we call you?" autocomplete="name" maxlength="30"></label>
     <label class="lg-field" id="lg-email-wrap"><span>Email</span><input class="lg-input" id="lg-email" type="email" placeholder="you@example.com" autocomplete="email" inputmode="email"></label>
     <label class="lg-field"><span>Password</span>
       <div class="lg-pass"><input class="lg-input" id="lg-pass" type="password" placeholder="At least 6 characters" autocomplete="current-password"><button class="lg-eye" id="lg-eye" type="button" aria-label="Show password">Show</button></div>
     </label>
     <div class="lg-forgot" id="lg-forgot-wrap"><button type="button" id="lg-forgot">Forgot password?</button></div>
+    <label class="lg-remember" id="lg-remember-wrap"><input type="checkbox" id="lg-remember" checked><span class="lg-box" aria-hidden="true"></span><span class="lg-rtxt">Save this login on this device<small>Next time, just tap your account here to get in.</small></span></label>
     <div class="lg-err" id="lg-err" role="alert"></div>
     <div class="lg-resend" id="lg-resend-wrap" hidden style="display:none"><button type="button" id="lg-resend">Resend confirmation email</button></div>
     <button class="lg-btn" id="lg-submit" type="submit">Sign in</button>
-    <div class="lg-or" id="lg-or-g">or</div>
-    <button class="lg-google" id="lg-google" type="button"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C1 16.4 0 20.1 0 24s1 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span>Continue with Google</span></button>
     <div class="lg-or" id="lg-or">or</div>
     <button class="lg-ghost" id="lg-guest" type="button">Continue as guest</button>
     <div class="lg-switch" id="lg-switch"><span id="lg-switch-txt">New here?</span> <button type="button" id="lg-switch-btn">Create account</button></div>
@@ -4942,6 +4958,36 @@ init();
   }
   function same(a,b){return JSON.stringify(canon(a))===JSON.stringify(canon(b));}
 
+  /* ---------- saved accounts: keep a login on this device so it can be tapped on the login page ---------- */
+  var SAV='lu_saved_accounts',AVC=['#DE3C31','#169A62','#2F4B73','#E8702A','#7A4FB0'];
+  function savedList(){var l=get(SAV);return Array.isArray(l)?l:[];}
+  function setSaved(l){put(SAV,l);}
+  function isSaved(email){return savedList().some(function(a){return a.email===email;});}
+  function saveAcct(email,name,id,ses){
+    if(!email||!ses)return;
+    var l=savedList().filter(function(a){return a.email!==email;});
+    l.unshift({email:email,name:name||email.split('@')[0],uid:id,at:ses.access_token,rt:ses.refresh_token});
+    setSaved(l.slice(0,5));
+  }
+  function forgetAcct(email){setSaved(savedList().filter(function(a){return a.email!==email;}));}
+  function syncSavedTokens(ses){ // the login library renews its tokens now and then: keep the saved copy current
+    if(!ses||!ses.user)return;var l=savedList(),ch=false;
+    l.forEach(function(a){if(a.email===ses.user.email){a.at=ses.access_token;a.rt=ses.refresh_token;ch=true;}});
+    if(ch)setSaved(l);
+  }
+  function revokeSaved(a){ // removing a saved account also ends that login on the server (this device only)
+    if(!sb||!a||!a.rt)return;
+    Promise.resolve(sb.auth.setSession({access_token:a.at,refresh_token:a.rt})).then(function(r){
+      if(r&&r.data&&r.data.session)return sb.auth.signOut({scope:'local'});
+    }).catch(function(){});
+  }
+  function keepLogin(){ // log out of the app but leave the saved login valid, so the account can be tapped again
+    return Promise.resolve(sb.auth.getSession()).then(function(r){syncSavedTokens(r.data&&r.data.session);}).catch(function(){}).then(function(){
+      try{sb.auth.stopAutoRefresh();}catch(e){}
+      try{Object.keys(localStorage).filter(function(k){return /^sb-.*-auth-token/.test(k);}).forEach(function(k){localStorage.removeItem(k);});}catch(e){}
+    });
+  }
+
   /* ---------- cloud sync (table public.user_data, protected by row-level security) ---------- */
   var lastSyncErr='';
   function syncWhy(m){
@@ -5078,7 +5124,7 @@ init();
   /* ---------- UI ---------- */
   function setMode(m){
     mode=m;var up=m==='up',rs=m==='reset';
-    show($('lg-name-wrap'),up);
+    show($('lg-name-wrap'),up);show($('lg-remember-wrap'),!rs);if(rs)login.classList.remove('pick');refreshSaved();
     show($('lg-email-wrap'),!rs);
     show($('lg-forgot-wrap'),m==='in');
     show($('lg-or'),!rs);show($('lg-or-g'),!rs);show($('lg-google'),!rs);show($('lg-guest'),!rs);show($('lg-switch'),!rs);show($('lg-resend-wrap'),false);
@@ -5090,8 +5136,8 @@ init();
     $('lg-pass').setAttribute('autocomplete',m==='in'?'current-password':'new-password');
     $('lg-err').textContent='';$('lg-err').className='lg-err';
   }
-  function fail(msg){$('lg-err').className='lg-err';$('lg-err').textContent=msg;if(msg)try{$('lg-err').scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}}
-  function ok(msg){$('lg-err').className='lg-err ok';$('lg-err').textContent=msg;try{$('lg-err').scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}}
+  function fail(msg){$('ac-err').className='lg-err';$('ac-err').textContent=msg;$('lg-err').className='lg-err';$('lg-err').textContent=msg;if(msg)try{$('lg-err').scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}}
+  function ok(msg){$('ac-err').className='lg-err ok';$('ac-err').textContent=msg;$('lg-err').className='lg-err ok';$('lg-err').textContent=msg;try{$('lg-err').scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}}
   function nice(err){
     var m=(err&&err.message)||'',c=(err&&(err.code||err.error_code))||'',st=err&&err.status;
     var t=(m+' '+c).toLowerCase();
@@ -5108,6 +5154,47 @@ init();
     if(/weak_password|password should|password is/.test(t))return m;
     if(/fetch|network|failed to|load failed/.test(t))return 'Can’t reach the server. Check your connection, ad-blockers or VPN, and try again.';
     return (m||'Something went wrong.')+(st?' (code '+st+(c?' / '+c:'')+')':'');
+  }
+  function refreshSaved(){
+    var l=savedList(),box=$('ac-list');box.textContent='';
+    l.forEach(function(a,i){
+      var row=document.createElement('div');row.className='lg-acct';
+      var b=document.createElement('button');b.type='button';b.className='lg-acct-main';
+      b.setAttribute('aria-label','Sign in as '+(a.name||a.email));
+      var av=document.createElement('span');av.className='lg-av';av.textContent=(a.name||a.email||'?').charAt(0).toUpperCase();av.style.background=AVC[i%AVC.length];
+      var tx=document.createElement('span');tx.className='lg-acct-tx';
+      var n=document.createElement('b');n.textContent=a.name||a.email;
+      var e=document.createElement('small');e.textContent=a.email;
+      tx.appendChild(n);tx.appendChild(e);
+      var go=document.createElement('span');go.className='lg-acct-go'+(a.rt?'':' need');go.textContent=a.rt?'Sign in':'Password';
+      b.appendChild(av);b.appendChild(tx);b.appendChild(go);
+      b.onclick=function(){if(a.rt)go.textContent='Signing in…';useSaved(a);};
+      var x=document.createElement('button');x.type='button';x.className='lg-acct-x';x.textContent='×';
+      x.setAttribute('aria-label','Remove saved account '+a.email);x.title='Remove from this device';
+      x.onclick=function(){forgetAcct(a.email);revokeSaved(a);refreshSaved();};
+      row.appendChild(b);row.appendChild(x);box.appendChild(row);
+    });
+    show($('lg-back'),mode!=='reset');
+    show($('ac-h'),l.length>0);show($('ac-note'),l.length>0);
+    $('ac-sub').textContent=l.length?'Choose an account to continue.':'Sign in to continue levelling up.';
+    $('ac-add-t').textContent=l.length?'Use another account':'Sign in with email';$('ac-add').querySelector('.lg-add-ic').textContent=l.length?'+':'@';
+  }
+  function toForm(email){setMode('in');login.classList.remove('pick');if(email)$('lg-email').value=email;try{window.scrollTo(0,0);login.scrollTop=0;}catch(e){}}
+  function useSaved(a){
+    if(busy)return;
+    if(!a.rt){toForm(a.email);try{$('lg-pass').focus();}catch(e){}return fail('Enter your password once to save this login again.');}
+    if(!sb)return fail('Can’t reach the login service. Check your connection and refresh.');
+    var p=Promise.resolve(sb.auth.setSession({access_token:a.at,refresh_token:a.rt})).then(function(r){
+      if(r.error||!r.data||!r.data.user)throw r.error||{message:'expired'};
+      return r.data.user;
+    }).catch(function(err){
+      var m=(err&&err.message)||'';
+      if(navigator.onLine===false||/fetch|network|failed to|load failed/i.test(m))throw err;   // offline: keep the saved login as it is
+      var l=savedList();l.forEach(function(x){if(x.email===a.email){x.at=null;x.rt=null;}});setSaved(l);refreshSaved();
+      toForm(a.email);try{$('lg-pass').focus();}catch(e){}
+      throw {message:'That saved login has expired. Enter your password once to save it again.'};
+    });
+    run(p.then(function(u){return finish(u,a.name,true);}));
   }
   function applyUser(sess){
     var name=(sess&&sess.name)||'Chief';
@@ -5126,14 +5213,15 @@ init();
   }
   function logout(sess){
     if(!sess||sess.guest||!sb){clearSession();location.reload();return;}
+    var keepIt=isSaved(sess.email);
     flushAll().then(function(allSynced){
       if(!allSynced){try{alert('Your data could not be uploaded to the cloud, so it is kept on this device.\nReason: '+(lastSyncErr||'not signed in to the cloud yet')+'\nAsk for help before clearing the browser data.');}catch(e){}}
-      return Promise.resolve(sb.auth.signOut()).catch(function(){}).then(function(){
+      return Promise.resolve(keepIt?keepLogin():sb.auth.signOut()).catch(function(){}).then(function(){
         if(allSynced){NAMES.forEach(function(n){try{localStorage.removeItem(NS+n);}catch(e){}});} // cloud has it; don't leave it on this device
       });
     }).then(function(){clearSession();location.reload();});
   }
-  function finish(user,nameOverride){
+  function finish(user,nameOverride,keepOverride){
     var name=nameOverride||((user.user_metadata||{}).name)||(user.email||'Chief').split('@')[0];
     var sess={email:user.email,name:name,uid:user.id};
     uid=user.id;
@@ -5142,21 +5230,26 @@ init();
       var nsU=nsOf(user.email);
       NAMES.forEach(function(n){var g=sessionStorage.getItem('u_guest_'+n);if(g!=null&&localStorage.getItem(nsU+n)==null){localStorage.setItem(nsU+n,g);localStorage.setItem('lu_dirty_'+nsU+n,'1');}});
     }catch(e){}
-    return pull(nsOf(user.email)).then(function(){
+    var rem=$('lg-remember'),keep=keepOverride!==undefined?keepOverride:(!rem||rem.checked);
+    var kept=Promise.resolve(sb.auth.getSession()).then(function(r){
+      var cs=r.data&&r.data.session;
+      if(keep&&cs)saveAcct(user.email,name,user.id,cs);else if(!keep)forgetAcct(user.email);
+    }).catch(function(){});
+    return kept.then(function(){return pull(nsOf(user.email));}).then(function(){
       put(SK,sess);applyUser(sess);login.classList.add('hide');
       setTimeout(function(){location.reload();},150);
     });
   }
   function lbl(){return mode==='reset'?'Update password':mode==='up'?'Create account':'Sign in';}
   function run(p){
-    busy=true;var b=$('lg-submit');b.disabled=true;b.textContent=mode==='up'?'Creating account…':'Please wait…';fail('');
+    busy=true;login.classList.add('busy');var b=$('lg-submit');b.disabled=true;b.textContent=mode==='up'?'Creating account…':'Please wait…';fail('');
     var t=new Promise(function(_,rej){setTimeout(function(){rej({message:'This is taking too long. Check your connection and try again.'});},20000);});
     Promise.race([p,t]).catch(function(err){
       console.error('login error:',err);
       if(window.luWelcomeCancel)window.luWelcomeCancel();
       fail(nice(err));
       if(/not confirmed|confirm/i.test((err&&err.message)||''))show($('lg-resend-wrap'),true);
-    }).then(function(){busy=false;b.disabled=false;b.textContent=lbl();});
+    }).then(function(){busy=false;login.classList.remove('busy');b.disabled=false;b.textContent=lbl();refreshSaved();});
   }
 
   var settingsChecked=false;
@@ -5260,11 +5353,16 @@ init();
   });
 
   if(sb)sb.auth.onAuthStateChange(function(ev,session){
+    if(ev==='TOKEN_REFRESHED'||ev==='SIGNED_IN')syncSavedTokens(session);
     if(ev==='PASSWORD_RECOVERY'){login.classList.add('recovering');login.classList.remove('hide');setMode('reset');}
     // user just clicked the link in the confirmation e-mail -> sign them straight in
     if(ev==='SIGNED_IN'&&session&&fromEmail&&!busy&&!get(SK)){fromEmail=false;try{history.replaceState(null,'',location.pathname);}catch(e){}finish(session.user);}
   });
   if(/[?&]login\b/.test(location.search))clearSession();
+  $('ac-add').onclick=function(){toForm();};
+  $('lg-back-btn').onclick=function(){setMode('in');login.classList.add('pick');try{login.scrollTop=0;}catch(e){}};
+  refreshSaved();
+  if(!/type=recovery/.test(location.hash))login.classList.add('pick');   // the accounts page (saved accounts + Google) comes before the login form
   var sess=get(SK);
   if(!sess){try{sess=JSON.parse(sessionStorage.getItem(SK)||'null');}catch(e){}}
   if(sess){
@@ -6166,9 +6264,89 @@ html[data-theme] .lg-sheet{flex:1 1 auto;width:100%;background:var(--surface);bo
 /* LOGIN (v41): laptop card without the red offset shadow; phone keeps the navy top, painted right up to the screen edge */
 @media (min-width:1100px) and (hover:hover) and (pointer:fine){
   html[data-theme] .lg-card{box-shadow:none;}
+  /* no scroll bars on the laptop login (page or card); on short screens the card is made a little more compact so it fits */
+  html:has(#login:not(.hide)){overflow:hidden !important;scrollbar-width:none;}
+  html[data-theme] #login,html[data-theme] .lg-card{scrollbar-width:none;-ms-overflow-style:none;}
+  html[data-theme] #login::-webkit-scrollbar,html[data-theme] .lg-card::-webkit-scrollbar{display:none;width:0;height:0;}
+}
+@media (min-width:1100px) and (hover:hover) and (pointer:fine) and (max-height:780px){
+  html[data-theme] .lg-card{padding:22px 28px;max-height:calc(100vh - 24px);}
+  html[data-theme] .lg-brand{margin-bottom:10px;}
+  html[data-theme] .lg-field{margin-bottom:8px;}
+  html[data-theme] .lg-input{padding:10px 14px;}
+  html[data-theme] .lg-forgot{margin:-2px 2px 4px;}
+  html[data-theme] .lg-err{margin:0 2px 6px;}
+  html[data-theme] .lg-btn{padding:11px;}
+  html[data-theme] .lg-ghost,html[data-theme] .lg-google{padding:10px;}
+  html[data-theme] .lg-or{margin:8px 0;}
+  html[data-theme] .lg-switch{margin-top:10px;}
 }
 @media not all and (min-width:1100px) and (hover:hover) and (pointer:fine){
   html:has(#login:not(.hide)),html:has(#login:not(.hide)) body{background:#1b2236;}
+}
+
+/* ── LOGIN: saved accounts (tap your account to sign in) + "Save this login" checkbox ── */
+.lg-saved{margin:0 0 4px;}
+.lg-saved-h{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:0 2px 8px;}
+.lg-saved-list{display:flex;flex-direction:column;gap:9px;}
+.lg-acct{position:relative;display:flex;align-items:stretch;background:var(--surface);border:2px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--shc);transition:transform .12s,box-shadow .12s;}
+.lg-acct:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shc);}
+.lg-acct-main{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:12px;padding:10px 4px 10px 11px;background:none;border:0;border-radius:12px;color:var(--text);font-family:'Figtree',sans-serif;text-align:left;cursor:pointer;}
+.lg-av{flex:0 0 40px;width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font:900 17px 'Figtree',sans-serif;color:#fff;}
+.lg-acct-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.lg-acct-tx b{font:900 15px 'Figtree',sans-serif;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lg-acct-tx small{font:600 12px 'Figtree',sans-serif;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lg-acct-go{flex:0 0 auto;font:800 11px 'Figtree',sans-serif;color:var(--green-t,#128A58);background:rgba(22,154,98,.12);border-radius:99px;padding:4px 9px;white-space:nowrap;}
+.lg-acct-go.need{color:var(--accent);background:rgba(222,60,49,.10);}
+.lg-acct-x{flex:0 0 38px;background:none;border:0;border-left:1.5px dashed var(--border);color:var(--muted);font:700 20px/1 'Figtree',sans-serif;cursor:pointer;border-radius:0 12px 12px 0;}
+.lg-acct-x:hover{color:#E5604D;}
+.lg-acct-main:focus-visible,.lg-acct-x:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.lg-saved-or{margin:14px 0 12px;}
+.lg-remember{display:flex;align-items:flex-start;gap:10px;margin:2px 2px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.lg-remember[hidden]{display:none;}
+.lg-remember input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none;}
+.lg-box{flex:0 0 20px;width:20px;height:20px;margin-top:1px;border:2px solid var(--ink);border-radius:6px;background:var(--surface);position:relative;transition:background .12s;}
+.lg-remember input:checked+.lg-box{background:var(--green,#169A62);border-color:var(--green-d,#0E6B45);}
+.lg-remember input:checked+.lg-box::after{content:'';position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);}
+.lg-remember input:focus-visible+.lg-box{outline:2px solid var(--accent);outline-offset:2px;}
+.lg-rtxt{display:flex;flex-direction:column;font:800 13px 'Figtree',sans-serif;color:var(--text);line-height:1.25;}
+.lg-rtxt small{font:600 11.5px 'Figtree',sans-serif;color:var(--muted);margin-top:2px;}
+@media (min-width:1100px) and (hover:hover) and (pointer:fine) and (max-height:960px){
+  html[data-theme] .lg-saved-h{margin-bottom:6px;}
+  html[data-theme] .lg-saved-list{gap:7px;}
+  html[data-theme] .lg-saved-or{margin:8px 0;}
+  html[data-theme] .lg-acct-main{padding-top:7px;padding-bottom:7px;}
+  html[data-theme] .lg-remember{margin-bottom:2px;}
+  html[data-theme] .lg-rtxt small{display:none;}
+}
+
+/* ── Saved-accounts page (shown before the login form) ── */
+#login.pick #lg-form{display:none;}
+#login:not(.pick) #ac-card{display:none;}
+#login.busy .lg-acct{opacity:.55;pointer-events:none;}
+.lg-av{flex:0 0 46px;width:46px;height:46px;font-size:19px;}
+.lg-acct-main{padding:12px 4px 12px 12px;}
+.lg-add{width:100%;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:10px;padding:13px;background:transparent;border:2px dashed var(--ink);border-radius:14px;color:var(--text);font:800 14px 'Figtree',sans-serif;cursor:pointer;}
+.lg-add:active{background:rgba(0,0,0,.04);}
+.lg-add-ic{width:22px;height:22px;border-radius:50%;background:var(--fill);color:#fff;display:inline-flex;align-items:center;justify-content:center;font:900 16px/1 'Figtree',sans-serif;}
+.lg-ac-note{text-align:center;font:600 11.5px 'Figtree',sans-serif;color:var(--muted);margin-top:16px;}
+.lg-back{margin:-6px 0 10px;}
+.lg-back button{background:none;border:0;padding:4px 2px;color:var(--accent);font:800 13px 'Figtree',sans-serif;cursor:pointer;}
+.lg-back[hidden]{display:none;}
+
+/* ── PHONE login: the white tab floats, surrounded by the blue background ── */
+@media not all and (min-width:1100px) and (hover:hover) and (pointer:fine){
+  html[data-theme] .lg-sheet{
+    flex:0 0 auto;width:auto;
+    margin:0 16px max(22px,calc(env(safe-area-inset-bottom,0px) + 14px));
+    padding:24px 16px 22px;
+    border:0;border-radius:30px;
+    box-shadow:0 22px 44px -12px rgba(4,7,18,.7),0 0 0 6px rgba(120,150,230,.16);
+  }
+  html[data-theme] .lg-brand{padding-bottom:22px;}
+  .lg-av{flex-basis:42px;width:42px;height:42px;font-size:17px;}
+  .lg-acct-main{gap:10px;padding-left:10px;}
+  .lg-acct-go{padding:4px 8px;}
 }
 </style>
 <script id="v33-native-bars">
