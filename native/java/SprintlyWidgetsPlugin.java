@@ -42,16 +42,19 @@ public class SprintlyWidgetsPlugin extends Plugin {
     public void setBars(PluginCall call) {
         final String hex = call.getString("color", "#F6EEDB");
         final boolean light = call.getBoolean("light", true);   // light app theme -> dark icons
+        final String navHex = call.getString("navColor", hex);   // bottom bar can differ (login screen)
+        final boolean navLight = call.getBoolean("navLight", light);
         getActivity().runOnUiThread(() -> {
             try {
                 int c = Color.parseColor(hex);
                 Window w = getActivity().getWindow();
                 w.setStatusBarColor(c);
-                w.setNavigationBarColor(c);
+                int nc = Color.parseColor(navHex);
+                w.setNavigationBarColor(nc);
                 w.getDecorView().setBackgroundColor(c);
                 WindowInsetsControllerCompat ic = WindowCompat.getInsetsController(w, w.getDecorView());
                 ic.setAppearanceLightStatusBars(light);
-                ic.setAppearanceLightNavigationBars(light);
+                ic.setAppearanceLightNavigationBars(navLight);
                 if (getBridge() != null && getBridge().getWebView() != null) getBridge().getWebView().setBackgroundColor(c);
             } catch (Exception ignored) { }
         });

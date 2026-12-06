@@ -4848,6 +4848,84 @@ init();
   var SB_URL='https://riekuhlhcdqrqvjymdvu.supabase.co';
   var SB_KEY='sb_publishable_m35qOZ2RKMIBROIBZ0iSng_JI4uBN8n'; // publishable key: safe to ship in the page
   var NAMES=['chiefRoutineV3','chiefSectionsV3','chiefPlannerV1','chiefNotesV1','chiefLayoutHistV1'];
+  var PL='chiefPlannerV1';
+  /* ---- To-do + schedule sync: three-way merge by item id, so two devices never overwrite each other ---- */
+  function getBase(ns,n){try{return JSON.parse(localStorage.getItem('lu_base_'+ns+n)||'null');}catch(e){return null;}}
+  function setBase(ns,n,v){try{localStorage.setItem('lu_base_'+ns+n,JSON.stringify(v));}catch(e){}}
+  function m3(l,c,b){ /* one item: l=this device, c=cloud, b=last synced copy */
+    if(l===undefined&&c===undefined)return undefined;
+    if(l===undefined)return b!==undefined?undefined:c;   /* removed on this device (or new in the cloud) */
+    if(c===undefined)return b!==undefined?undefined:l;   /* removed on the other device (or new here) */
+    if(b!==undefined){if(same(l,b))return c;if(same(c,b))return l;}
+    return l;
+  }
+  function mergeList(L,C,B){
+    L=Array.isArray(L)?L:[];C=Array.isArray(C)?C:[];B=Array.isArray(B)?B:[];
+    function idx(a){var m={};a.forEach(function(x){if(x&&x.id!=null)m[x.id]=x;});return m;}
+    var lm=idx(L),cm=idx(C),bm=idx(B),out=[],seen={};
+    C.concat(L).forEach(function(x){
+      if(!x)return;
+      if(x.id==null){var k='n'+JSON.stringify(x);if(!seen[k]){seen[k]=1;out.push(x);}return;}
+      if(seen[x.id])return;seen[x.id]=1;
+      var r=m3(lm[x.id],cm[x.id],bm[x.id]);if(r!==undefined)out.push(r);
+    });
+    return out;
+  }
+  function mergeDay(l,c,b){
+    if(!l||typeof l!=='object')return c;if(!c||typeof c!=='object')return l;b=(b&&typeof b==='object')?b:{};
+    var o={},ks={};Object.keys(l).concat(Object.keys(c)).forEach(function(k){ks[k]=1;});
+    Object.keys(ks).forEach(function(k){
+      var v;
+      if(Array.isArray(l[k])||Array.isArray(c[k]))v=mergeList(l[k],c[k],b[k]);else v=m3(l[k],c[k],b[k]);
+      if(v!==undefined)o[k]=v;
+    });
+    return o;
+  }
+  function mergePlanner(l,c,b){
+    l=(l&&typeof l==='object')?l:{};c=(c&&typeof c==='object')?c:{};b=(b&&typeof b==='object')?b:{};
+    var o={},ks={};Object.keys(l).concat(Object.keys(c)).forEach(function(k){ks[k]=1;});
+    Object.keys(ks).forEach(function(k){var v=mergeDay(l[k],c[k],b[k]);if(v!==undefined)o[k]=v;});
+    return o;
+  }
+  function applyPlanner(v){ /* show the merged data on screen without reloading the page */
+    try{plannerData=v;}catch(e){return;}
+    try{if(typeof renderPlannerView==='function')renderPlannerView();}catch(e){}
+    try{if(typeof renderTodos==='function'&&typeof getPlannerKey==='function')renderTodos(getPlannerKey());}catch(e){}
+    try{if(typeof renderSchedule==='function'&&typeof getPlannerKey==='function')renderSchedule(getPlannerKey());}catch(e){}
+    try{if(typeof nativeSyncSoon==='function')nativeSyncSoon();}catch(e){}
+  }
+  function pushPlanner(ns,tries){
+    tries=tries||0;
+    var raw=null;try{raw=localStorage.getItem(ns+PL);}catch(e){}
+    if(raw==null)return Promise.resolve(true);
+    var local;try{local=JSON.parse(raw);}catch(e){return Promise.resolve(true);}
+    return Promise.resolve(sb.from('user_data').select('value,updated_at').eq('user_id',uid).eq('key',PL).limit(1)).then(function(r){
+      if(r.error){console.warn('sync failed:',r.error.message);setSync(false,r.error.message);return false;}
+      var row=(r.data&&r.data[0])||null,cloud=row?row.value:undefined;
+      var merged=cloud===undefined?local:mergePlanner(local,cloud,getBase(ns,PL));
+      var mraw=JSON.stringify(merged);
+      if(!same(merged,local)){try{localStorage.setItem(ns+PL,mraw);}catch(e){} if(ns===NS)applyPlanner(merged);}
+      function done(){setBase(ns,PL,merged);
+        var cur=null;try{cur=localStorage.getItem(ns+PL);}catch(e){}
+        if(cur===mraw){try{localStorage.removeItem('lu_dirty_'+ns+PL);}catch(e){}}   /* edited again meanwhile? keep it marked pending */
+        setSync(true);return true;}
+      if(row&&same(merged,cloud))return done();
+      function again(){return tries<4?pushPlanner(ns,tries+1):false;}
+      var ts=new Date().toISOString();
+      /* only write if nobody else changed the cloud copy since we read it; otherwise read + merge again */
+      var w=row
+        ?sb.from('user_data').update({value:merged,updated_at:ts}).eq('user_id',uid).eq('key',PL).eq('updated_at',row.updated_at).select('key')
+        :sb.from('user_data').insert({user_id:uid,key:PL,value:merged,updated_at:ts});
+      return Promise.resolve(w).then(function(r2){
+        if(r2.error){
+          if(!row&&/duplicate|unique|conflict/i.test(r2.error.message||''))return again();
+          console.warn('sync failed:',r2.error.message);setSync(false,r2.error.message);return false;
+        }
+        if(row&&(!r2.data||!r2.data.length))return again();
+        return done();
+      });
+    }).catch(function(){return false;});
+  }
   var $=function(i){return document.getElementById(i)};
   var login=$('login'),mode='in',busy=false,sb=null,uid=null,dirty=false,timers={};
   var fromEmail=/type=signup|access_token=|[?&]code=/.test(location.hash+location.search); // opened from the confirmation e-mail
@@ -4883,6 +4961,7 @@ init();
   function pushNow(n,ns){
     if(!uid) return Promise.resolve(true);
     if(!sb) return Promise.resolve(false); /* library not loaded: NOT saved, keep the edit marked as pending */
+    if(n===PL) return pushPlanner(ns||NS);
     var raw=null;try{raw=localStorage.getItem((ns||NS)+n);}catch(e){}
     if(raw==null) return Promise.resolve(true);
     var val;try{val=JSON.parse(raw);}catch(e){return Promise.resolve(true);}
@@ -4951,6 +5030,23 @@ init();
   function retryPending(){ if(!sb||!uid) return; NAMES.forEach(function(n){var d=null;try{d=localStorage.getItem('lu_dirty_'+NS+n);}catch(e){} if(d) pushNow(n);}); }
   window.addEventListener('online',retryPending);
   setInterval(retryPending,60000);
+  /* keep the open app up to date: check the cloud when you come back to the app, when the connection returns, and every 30 s */
+  var lastLive=0,livePulling=false;
+  function hasPending(){var r=false;NAMES.forEach(function(n){try{if(localStorage.getItem('lu_dirty_'+NS+n))r=true;}catch(e){}});return r;}
+  function livePull(force,fromReturn){
+    if(!sb||!uid||livePulling||document.hidden)return;
+    if(!force&&Date.now()-lastLive<3000)return;
+    livePulling=true;lastLive=Date.now();
+    pull(NS).then(function(changed){
+      /* habits / notes changed on another device: reload once to show them (never while typing or with edits waiting) */
+      var ae=document.activeElement,typing=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+      if(changed&&fromReturn&&!typing&&!hasPending()&&!dirty){location.reload();}
+    }).catch(function(){}).then(function(){livePulling=false;});
+  }
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)livePull(false,true);});
+  window.addEventListener('focus',function(){livePull(false,true);});
+  window.addEventListener('online',function(){livePull(true,true);});
+  setInterval(function(){livePull(true,false);},30000);
   function pull(ns){ // cloud wins; anything only on this device is uploaded (first sign-in migration)
     if(!sb||!uid) return Promise.resolve(false);
     return Promise.resolve(sb.from('user_data').select('key,value')).then(function(r){
@@ -4961,6 +5057,15 @@ init();
       NAMES.forEach(function(n){
         var local=null;try{local=JSON.parse(localStorage.getItem(ns+n));}catch(e){}
         var pend=null;try{pend=localStorage.getItem('lu_dirty_'+ns+n);}catch(e){}
+        if(n===PL){ /* to-do + schedule: merge with the cloud copy instead of letting one side win */
+          var cl=rows[n];
+          if(cl===undefined){if(local!==null)ups.push(pushNow(n,ns));return;}
+          if(local===null){try{localStorage.setItem(ns+n,JSON.stringify(cl));}catch(e){}setBase(ns,n,cl);if(ns===NS)applyPlanner(cl);return;}
+          var mg=mergePlanner(local,cl,getBase(ns,n));
+          if(!same(mg,local)){try{localStorage.setItem(ns+n,JSON.stringify(mg));}catch(e){}if(ns===NS)applyPlanner(mg);}
+          if(!same(mg,cl))ups.push(pushNow(n,ns));else setBase(ns,n,mg);
+          return;
+        }
         if(pend&&local!==null){ups.push(pushNow(n,ns));return;} /* local edits not uploaded yet: keep them, upload them */
         if(rows[n]!==undefined){
           if(local===null||!same(local,rows[n])){try{localStorage.setItem(ns+n,JSON.stringify(rows[n]));}catch(e){}changed=true;}
@@ -6057,23 +6162,44 @@ html[data-theme] .lg-sheet{flex:1 1 auto;width:100%;background:var(--surface);bo
 @media (min-width:1100px) and (hover:hover) and (pointer:fine) and (max-height:760px){
   html[data-theme] .lg-mock{height:270px;} html[data-theme] .lg-hl{margin-top:18px;}
 }
+
+/* LOGIN (v41): laptop card without the red offset shadow; phone keeps the navy top, painted right up to the screen edge */
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){
+  html[data-theme] .lg-card{box-shadow:none;}
+}
+@media not all and (min-width:1100px) and (hover:hover) and (pointer:fine){
+  html:has(#login:not(.hide)),html:has(#login:not(.hide)) body{background:#1b2236;}
+}
 </style>
 <script id="v33-native-bars">
-/* Android app: colour the status bar + navigation bar like the page (follows light/dark) */
+/* Android app: colour the status bar + navigation bar like the page (follows light/dark).
+   On the phone login screen the status bar is navy like the top of that screen (no cream strip above it). */
 (function(){
+  var NAVY='#1b2236';
+  function onLogin(){
+    var l=document.getElementById('login'), sp=document.getElementById('splash'), w=document.getElementById('welcome');
+    if(!l||l.classList.contains('hide')||getComputedStyle(l).display==='none') return false;
+    if(sp&&!sp.classList.contains('hide')&&getComputedStyle(sp).display!=='none') return false;
+    if(w&&getComputedStyle(w).display!=='none') return false;
+    return !window.matchMedia('(min-width:1100px) and (hover:hover) and (pointer:fine)').matches;
+  }
   function go(){
     try{
-      var C=window.Capacitor; if(!C||!(C.isNativePlatform&&C.isNativePlatform())) return;
-      var P=(C.Plugins&&C.Plugins.SprintlyWidgets)||(C.registerPlugin&&C.registerPlugin('SprintlyWidgets')); if(!P||!P.setBars) return;
       var light=document.documentElement.getAttribute('data-theme')!=='dark';
       var bg=getComputedStyle(document.body).backgroundColor||'';
       var m=bg.match(/\d+/g), hex=light?'#F6EEDB':'#11161F';
       if(m&&m.length>=3&&!(m.length>3&&+m[3]===0)) hex='#'+m.slice(0,3).map(function(n){return ('0'+(+n).toString(16)).slice(-2);}).join('');
-      P.setBars({color:hex,light:light});
+      var lg=onLogin();
+      var tc=document.querySelector('meta[name="theme-color"]'); if(tc) tc.setAttribute('content',lg?NAVY:hex);
+      var C=window.Capacitor; if(!C||!(C.isNativePlatform&&C.isNativePlatform())) return;
+      var P=(C.Plugins&&C.Plugins.SprintlyWidgets)||(C.registerPlugin&&C.registerPlugin('SprintlyWidgets')); if(!P||!P.setBars) return;
+      if(lg) P.setBars({color:NAVY,light:false,navColor:hex,navLight:light});   /* navy status bar + white icons; bottom bar matches the cream form */
+      else P.setBars({color:hex,light:light});
     }catch(e){}
   }
   new MutationObserver(function(){setTimeout(go,450);}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-  window.addEventListener('load',function(){setTimeout(go,300);setTimeout(go,1500);});
+  ['login','splash','welcome'].forEach(function(id){var el=document.getElementById(id);if(el)new MutationObserver(function(){setTimeout(go,120);}).observe(el,{attributes:true,attributeFilter:['class','style']});});
+  window.addEventListener('load',function(){setTimeout(go,300);setTimeout(go,1500);setTimeout(go,3500);});
   document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(go,200);});
 })();
 </script>
