@@ -2072,6 +2072,12 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   <div class="nav-tab active" id="nav-period" role="button" tabindex="0" onclick="switchView('day')"><span id="nav-period-lbl">🎯 Habits</span></div>
   <div class="nav-tab" id="nav-planner" onclick="switchView('planner')">✦ Planner</div>
   <div class="nav-tab" id="nav-notes" onclick="switchView('notes')">📝 Notes</div>
+  <div class="nav-tab" id="nav-calendar" role="button" tabindex="0" data-lgo="calendar">🗓️ Calendar</div>
+  <div class="nav-tab" id="nav-expenses" role="button" tabindex="0" data-lgo="expenses">💸 Expenses</div>
+  <div class="nav-tab lap-tab" id="nav-stats" role="button" tabindex="0" data-lgo="analytics">📊 Stats</div>
+  <div class="nav-tab lap-tab" id="nav-progress" role="button" tabindex="0" data-lgo="achievements">🏆 Progress</div>
+  <div class="nav-tab lap-tab" id="nav-settings" role="button" tabindex="0" data-lgo="settings">⚙️ Settings</div>
+  <div class="nav-tab lap-tab lap-add" id="lap-add" role="button" tabindex="0" aria-label="Add a new row">＋ Add new</div>
 </div>
 
 <!-- ── DAY VIEW ── -->
@@ -2214,6 +2220,46 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   </div>
 </div>
     <div class="ach-grid" id="ach-grid"></div>
+  </div>
+</div>
+
+<!-- ── CALENDAR VIEW ── -->
+<div class="view-panel" id="panel-calendar">
+  <div class="xw-wrap">
+    <div class="xw-head">
+      <div class="xw-title">Calendar</div>
+      <div class="xw-nav"><button class="xw-btn" id="cal-prev" type="button" aria-label="Previous month">‹</button><b id="cal-title"></b><button class="xw-btn" id="cal-next" type="button" aria-label="Next month">›</button><button class="xw-btn red" id="cal-today" type="button">Today</button></div>
+    </div>
+    <div class="cal-layout">
+      <div>
+        <div class="cal-dow"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="cal-legend"><span><i class="g"></i>Habits done</span><span><i class="b"></i>Plans &amp; to-dos</span><span><i class="r"></i>Spent</span></div>
+      </div>
+      <div class="xw-card cal-detail" id="cal-detail"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── EXPENSES VIEW ── -->
+<div class="view-panel" id="panel-expenses">
+  <div class="xw-wrap">
+    <div class="xw-head">
+      <div class="xw-title">Expenses</div>
+      <div class="xw-nav"><button class="xw-btn" id="exp-prev" type="button" aria-label="Previous month">‹</button><b id="exp-title"></b><button class="xw-btn" id="exp-next" type="button" aria-label="Next month">›</button></div>
+    </div>
+    <div class="xe-sum" id="exp-sum"></div>
+    <div class="xw-card xe-form">
+      <input class="xw-in" id="exp-amt" type="number" inputmode="decimal" min="0" step="any" placeholder="Amount ₹" aria-label="Amount">
+      <select class="xw-in" id="exp-cat" aria-label="Category"></select>
+      <input class="xw-in" id="exp-note" type="text" maxlength="60" placeholder="What was it for? (optional)" aria-label="Note">
+      <input class="xw-in" id="exp-date" type="date" aria-label="Date">
+      <button class="xw-btn red" id="exp-add" type="button">+ Add</button>
+    </div>
+    <div class="xe-cols">
+      <div class="xw-card xe-list" id="exp-list"></div>
+      <div class="xw-card xe-cats" id="exp-cats"></div>
+    </div>
   </div>
 </div>
 
@@ -4863,7 +4909,7 @@ init();
   var SK='levelupSession';
   var SB_URL='https://riekuhlhcdqrqvjymdvu.supabase.co';
   var SB_KEY='sb_publishable_m35qOZ2RKMIBROIBZ0iSng_JI4uBN8n'; // publishable key: safe to ship in the page
-  var NAMES=['chiefRoutineV3','chiefSectionsV3','chiefPlannerV1','chiefNotesV1','chiefLayoutHistV1'];
+  var NAMES=['chiefRoutineV3','chiefSectionsV3','chiefPlannerV1','chiefNotesV1','chiefLayoutHistV1','chiefExpensesV1'];
   var PL='chiefPlannerV1';
   /* ---- To-do + schedule sync: three-way merge by item id, so two devices never overwrite each other ---- */
   function getBase(ns,n){try{return JSON.parse(localStorage.getItem('lu_base_'+ns+n)||'null');}catch(e){return null;}}
@@ -5527,7 +5573,7 @@ init();
   var s=document.getElementById('sticky-sentinel'),w=document.getElementById('sticky-top'),pp=document.getElementById('prog-pin');
   if(!s||!w||!pp)return;
   var hr=document.querySelector('.hero');function ph(){document.documentElement.style.setProperty('--hero-h',(hr?hr.offsetHeight:0)+'px');document.documentElement.style.setProperty('--prog-h',pp.offsetHeight+'px');}
-  function chk(){w.classList.toggle('stuck',s.getBoundingClientRect().top<pp.offsetHeight+(hr?hr.offsetHeight:0)-1);}
+  function chk(){var stk=hr&&getComputedStyle(hr).position==='sticky';if(stk){w.classList.toggle('stuck',s.getBoundingClientRect().top<pp.offsetHeight+(hr?hr.offsetHeight:0)-1);}else{w.classList.toggle('stuck',window.scrollY>2&&w.getBoundingClientRect().top<=(parseFloat(getComputedStyle(w).top)||0)+1);}}
   ph();chk();
   var tk=0;window.addEventListener('scroll',function(){if(tk)return;tk=requestAnimationFrame(function(){tk=0;chk();});},{passive:true});
   window.addEventListener('resize',function(){ph();chk();});
@@ -5568,7 +5614,7 @@ init();
 /* Bottom navigation + Achievements + Settings */
 (function(){
   var nav=document.getElementById('bnav'); if(!nav) return;
-  var HOME=['day','planner','notes'];
+  var HOME=['day','planner','notes','calendar','expenses'];
   function which(v){ return HOME.indexOf(v)>-1?'day':(v==='notif'?'settings':v); }
   function sync(v){ nav.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-go')===which(v)); }); }
   var base=window.switchView;
@@ -6348,6 +6394,333 @@ html[data-theme] .lg-sheet{flex:1 1 auto;width:100%;background:var(--surface);bo
   .lg-acct-main{gap:10px;padding-left:10px;}
   .lg-acct-go{padding:4px 8px;}
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   v47 RESPONSIVE HARDENING — every phone, tablet and laptop size
+   (compact phones, large / curved-edge phones, foldables, tablets,
+    13" and 15" laptops, big monitors). Appended last so it wins.
+═══════════════════════════════════════════════════════════════════ */
+
+/* column width used to line the fixed header buttons up with the content */
+:root{--app-w:1200px;}
+@media (min-width:600px) and (max-width:859px){:root{--app-w:720px;}.app{max-width:720px;}}
+@media (min-width:860px){:root{--app-w:1180px;}}
+
+/* ── 1. PHONES / TABLETS / SMALL WINDOWS (everything that is not the laptop layout) ── */
+@media not all and (min-width:1100px) and (hover:hover) and (pointer:fine){
+
+  /* bottom bar: stays inside curved screen edges and notches (landscape too) */
+  html[data-theme] .bnav{width:min(calc(100% - 28px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)),560px);}
+  html[data-theme] .bnav button{font-size:clamp(10.5px,3vw,12px);}
+  html[data-theme] .bnav button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+
+  /* fixed header buttons (Stats / Progress / Settings views): follow the content column, not the screen edge */
+  html[data-theme] .app .hero .menu-btn{right:calc(max(0px,(100vw - var(--app-w))/2) + max(14px,env(safe-area-inset-right,0px))) !important;}
+  html[data-theme] .app .hero .theme-toggle{right:calc(max(0px,(100vw - var(--app-w))/2) + max(14px,env(safe-area-inset-right,0px)) + 51px) !important;}
+  .app:has(:is(#panel-analytics,#panel-achievements,#panel-settings,#panel-notif).active) .hero{right:calc(max(0px,(100vw - var(--app-w))/2) + env(safe-area-inset-right,0px));}
+
+  /* Home / Planner / Notes: logo row + progress card scroll away, only tabs + dates stay pinned.
+     (Before, ~350px of a 640px screen was permanently covered while scrolling.) */
+  html[data-theme] .app:not(:has(:is(#panel-analytics,#panel-achievements,#panel-settings,#panel-notif).active)) .hero{position:relative !important;top:auto !important;z-index:auto;}
+  html[data-theme] .app:not(:has(:is(#panel-analytics,#panel-achievements,#panel-settings,#panel-notif).active)) .prog-pin{position:relative !important;top:auto !important;z-index:auto;}
+  html[data-theme] .app:not(:has(:is(#panel-analytics,#panel-achievements,#panel-settings,#panel-notif).active)) .hero .menu-btn,
+  html[data-theme] .app:not(:has(:is(#panel-analytics,#panel-achievements,#panel-settings,#panel-notif).active)) .hero .theme-toggle{position:absolute !important;}
+  html[data-theme] .app:not(:has(:is(#panel-analytics,#panel-achievements,#panel-settings,#panel-notif).active)) .hero .menu-btn{right:14px !important;}
+  html[data-theme] .app:not(:has(:is(#panel-analytics,#panel-achievements,#panel-settings,#panel-notif).active)) .hero .theme-toggle{right:65px !important;}
+  html[data-theme] .app .sticky-top{top:0 !important;padding-top:max(0px,env(safe-area-inset-top,0px));}
+}
+
+/* ── 2. COMPACT / SHORT PHONES (e.g. 360x640, 375x667): tighter header so content gets the room ── */
+@media (max-width:599px) and (max-height:740px){
+  html[data-theme] .app .hero{padding-top:max(14px,calc(env(safe-area-inset-top,0px) + 6px)) !important;}
+  html[data-theme] .app .hero .menu-btn,html[data-theme] .app .hero .theme-toggle{top:max(14px,calc(env(safe-area-inset-top,0px) + 6px)) !important;width:42px;height:38px;}
+  html[data-theme] .app .hero .theme-toggle{right:62px !important;}
+  .title-block h1{font-size:clamp(30px,9vw,36px);}
+  html[data-theme] .progress-hero{padding:8px 14px;}
+  html[data-theme] .big-pct{font-size:40px;padding-right:12px;}
+  html[data-theme] .prog-track{height:14px;}
+  html[data-theme] .prog-sub{margin-top:4px;font-size:12px;}
+  html[data-theme] .prog-label{margin-bottom:5px;font-size:11px;}
+  html[data-theme] .nav-tabs{padding-top:10px;}
+  html[data-theme] .nav-tab{padding:8px 4px;}
+  html[data-theme] .bnav{--pb:52px;}
+  html[data-theme] body{padding-bottom:max(104px,calc(84px + env(safe-area-inset-bottom,0px)));}
+}
+
+/* very narrow phones (<=340px, small Androids / split-screen) */
+@media (max-width:340px){
+  html[data-theme] .nav-tab{font-size:12px;padding-left:2px;padding-right:2px;}
+  html[data-theme] .big-pct{font-size:36px;}
+  html[data-theme] .prog-label{letter-spacing:.08em;}
+  html[data-theme] .progress-hero{padding-left:12px;padding-right:12px;}
+}
+
+/* ── 3. PHONE IN LANDSCAPE (short and wide): no tall header, nav stays small ── */
+@media (max-height:500px) and (orientation:landscape){
+  html[data-theme] .app .hero{padding-top:max(10px,env(safe-area-inset-top,0px)) !important;}
+  html[data-theme] .app .hero .menu-btn,html[data-theme] .app .hero .theme-toggle{top:10px !important;}
+  html[data-theme] .progress-hero{padding:6px 14px;}
+  html[data-theme] .big-pct{font-size:32px;}
+  html[data-theme] .prog-track{height:12px;}
+  html[data-theme] .prog-label{margin-bottom:3px;}
+  html[data-theme] .prog-sub{margin-top:2px;}
+  html[data-theme] .nav-tabs{padding-top:8px;}
+  html[data-theme] .nav-tab{padding:6px 4px;}
+  html[data-theme] .bnav{padding:4px 6px;}
+  html[data-theme] .bnav svg{width:22px;height:22px;}
+  html[data-theme] .bnav button{padding:2px 2px 4px;}
+  html[data-theme] .bnav .nav-add .plus{transform:scale(.8);}
+  html[data-theme] .add-modal,html[data-theme] .event-modal{max-height:94vh;}
+}
+
+/* ── 4. TABLETS / FOLDABLES (600–859px): two columns of habit sections ── */
+@media (min-width:680px) and (max-width:859px){
+  #sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;}
+  #sections .section-card{margin-bottom:0;}
+}
+
+/* ── 5. LAPTOPS ── */
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){
+  /* cards lined up with the tabs / date strip above them (they were 14px off) */
+  html[data-theme] #sections{padding-left:0 !important;padding-right:0 !important;}
+}
+/* 13" laptops (1100–1439px): slimmer sidebar + side panel so habit names stay on one line */
+@media (min-width:1100px) and (max-width:1439px) and (hover:hover) and (pointer:fine){
+  :root{--lap-sb:208px;}
+  html[data-theme] .app{grid-template-columns:minmax(0,1fr) 290px;column-gap:20px;padding:0 24px 28px 24px;}
+  html[data-theme] nav.bnav{padding:22px 14px;}
+  html[data-theme] .lap-brand{font-size:23px;margin-bottom:18px;padding:5px 14px;}
+  html[data-theme] nav.bnav button{padding:11px 12px;gap:12px;font-size:14.5px;}
+  html[data-theme] #sections{gap:14px;}
+  html[data-theme] #sections .habit-item{padding-left:16px;padding-right:10px;}
+  html[data-theme] .nav-tabs{gap:10px;}
+  html[data-theme] .nav-tab{font-size:15px;}
+}
+/* narrow laptop windows (1100–1279px): one column so nothing is squeezed */
+@media (min-width:1100px) and (max-width:1279px) and (hover:hover) and (pointer:fine){
+  html[data-theme] #sections{grid-template-columns:minmax(0,1fr);}
+}
+/* 15" and larger (1440px+): a little more breathing room */
+@media (min-width:1440px) and (hover:hover) and (pointer:fine){
+  html[data-theme] .app{grid-template-columns:minmax(0,1fr) 340px;column-gap:30px;}
+}
+/* big monitors (1900px+): keep the content block centred instead of hugging the sidebar */
+@media (min-width:1900px) and (hover:hover) and (pointer:fine){
+  html[data-theme] .app{margin-left:calc(var(--lap-sb) + max(0px,(100vw - var(--lap-sb) - 1560px)/2));}
+}
+
+/* two-column layouts (tablet + laptop): the hidden "done" badge no longer steals ~54px from habit names */
+@media (min-width:680px){
+  html[data-theme] #sections .habit-item:not(.done) .done-badge{display:none;}
+  html[data-theme] #sections .habit-label{min-width:0;overflow-wrap:anywhere;}
+}
+
+/* header buttons scroll away with the logo row: anchor them to the header itself */
+@media not all and (min-width:1100px) and (hover:hover) and (pointer:fine){
+  html[data-theme] .app:not(:has(:is(#panel-analytics,#panel-achievements,#panel-settings,#panel-notif).active)) .hero .hero-actions{position:static !important;}
+}
+
+/* phone in landscape: slimmer title row and date pills so habits are visible on first load */
+@media (max-height:500px) and (orientation:landscape){
+  .title-block h1{font-size:26px !important;}
+  html[data-theme] .app .hero{padding-top:max(8px,env(safe-area-inset-top,0px)) !important;padding-bottom:2px !important;}
+  html[data-theme] .app .hero .menu-btn,html[data-theme] .app .hero .theme-toggle{top:8px !important;width:38px;height:34px;}
+  html[data-theme] .app .hero .theme-toggle{right:58px !important;}
+  html[data-theme] .hero-top{margin-bottom:4px;}
+  html[data-theme] .day-strip{padding-top:6px !important;padding-bottom:4px !important;}
+  html[data-theme] .day-pill{flex:0 0 46px;min-width:46px;width:46px;padding:3px 2px 3px;}
+  html[data-theme] .day-pill .d-num{font-size:16px;}
+  html[data-theme] .day-pill .d-sub-mn,html[data-theme] .day-pill .d-name{font-size:9px;}
+  html[data-theme] .nav-tabs{padding-bottom:0;}
+  html[data-theme] .nav-tab{font-size:14px;}
+  html[data-theme] .progress-hero{margin-top:2px;}
+}
+
+/* two-column layouts: green tick + strikethrough already say "done", so drop the badge text that wrapped names */
+@media (min-width:680px){
+  html[data-theme] #sections .habit-item .done-badge{display:none !important;}
+}
+/* 13" laptop side panel: progress card must fit even at 100% */
+@media (min-width:1100px) and (max-width:1439px) and (hover:hover) and (pointer:fine){
+  html[data-theme] .progress-hero{padding-left:14px;padding-right:12px;}
+  html[data-theme] .big-pct{font-size:40px;padding-right:10px;}
+  html[data-theme] .prog-right{padding-left:10px;min-width:0;}
+  html[data-theme] .prog-label{font-size:10.5px;letter-spacing:.08em;}
+}
+
+/* ═══ v47b COMPACT PHONES (<=400px wide): everything a step smaller so it does not feel oversized ═══ */
+@media (max-width:400px){
+  html[data-theme] .app .hero{padding-left:12px;padding-right:12px;}
+  .title-block h1{font-size:28px !important;}
+  html[data-theme] .title-block h1,html[data-theme] .hero .brand h1{padding:4px 14px 6px;border-radius:12px;}
+  html[data-theme] .app .hero .menu-btn,html[data-theme] .app .hero .theme-toggle{width:36px !important;height:33px !important;border-radius:11px;}
+  html[data-theme] .app .hero .theme-toggle{right:56px !important;}
+  html[data-theme] .app .hero .menu-btn{right:12px !important;}
+  html[data-theme] .progress-hero{margin:0 12px;padding:7px 12px;border-radius:18px;}
+  html[data-theme] .big-pct{font-size:32px;padding-right:10px;}
+  html[data-theme] .prog-right{padding-left:10px;}
+  html[data-theme] .prog-label{font-size:10px;letter-spacing:.1em;margin-bottom:4px;}
+  html[data-theme] .prog-track{height:12px;}
+  html[data-theme] .prog-sub{font-size:11px;margin-top:3px;}
+  html[data-theme] .nav-tabs{padding:8px 12px 2px;gap:6px;}
+  html[data-theme] .nav-tab{padding:6px 4px;font-size:12.5px;border-width:1.5px;}
+  html[data-theme] .day-strip{padding-left:12px !important;padding-top:8px !important;gap:4px !important;}
+  html[data-theme] .day-pill{flex:0 0 44px;min-width:44px;width:44px;padding:5px 2px 4px;border-radius:12px;}
+  html[data-theme] .day-pill .d-name,html[data-theme] .day-pill .d-name span{font-size:8.5px !important;}
+  html[data-theme] .day-pill .d-num{font-size:16px;}
+  html[data-theme] .day-pill .d-sub-mn{font-size:8.5px;}
+  html[data-theme] #sections{padding:8px 12px 0;}
+  html[data-theme] .section-card{border-radius:18px;}
+  html[data-theme] .sec-title{font-size:15px;}
+  html[data-theme] .sec-icon,html[data-theme] .section-card.collapsed .sec-icon{width:34px;height:34px;font-size:17px;border-radius:10px;}
+  html[data-theme] #sections .sec-ring .sec-icon,html[data-theme] #sections .section-card.collapsed .sec-ring .sec-icon{width:30px;height:30px;font-size:15px;left:5px;top:5px;}
+  html[data-theme] .habit-label{font-size:14px;}
+  html[data-theme] .habit-item{padding-top:6px;padding-bottom:6px;}
+  html[data-theme] .bnav{--pb:50px;padding:6px 4px;width:min(calc(100% - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)),560px);}
+  html[data-theme] .bnav svg{width:21px;height:21px;}
+  html[data-theme] .bnav button{font-size:10px;padding:2px 2px 5px;}
+  html[data-theme] .bnav .nav-add .plus{transform:scale(.86);}
+  html[data-theme] body{padding-bottom:max(92px,calc(76px + env(safe-area-inset-bottom,0px)));}
+}
+
+@media (max-width:400px){
+  html .bnav{--nr:34px;}
+  html[data-theme] .bnav .nav-add .plus{transform:scale(.8);}
+  .pg-title{font-size:26px !important;}
+  .set-row{padding:11px 14px;gap:12px;font-size:15px;}
+  .set-row .s-ic{transform:scale(.88);}
+  .ach-grid{gap:9px;}
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   v48 DESKTOP: no left sidebar. Stats / Progress / Settings now sit
+   in the top tab row beside Notes, with "Add new" at the end.
+   Phones / tablets (touch) are untouched.
+═══════════════════════════════════════════════════════════════ */
+.lap-tab{display:none;}
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){
+  :root{--lap-sb:0px;}
+  html[data-theme] nav.bnav{display:none !important;}
+  html[data-theme] .app{margin:0 auto;}
+
+  /* tab row: Habits · Planner · Notes · Stats · Progress · Settings · + Add new */
+  html[data-theme] .nav-tabs{display:flex;gap:8px;}
+  html[data-theme] .nav-tab{flex:1 1 auto;width:auto;padding:11px 8px;font-size:14.5px;}
+  html[data-theme] .nav-tab.lap-tab{display:block;cursor:pointer;}
+  html[data-theme] .nav-tab.lap-add{flex:0 0 auto;width:auto;padding:11px 16px;background:var(--fill);color:#fff;font-weight:800;}
+  html[data-theme] .nav-tab.lap-add:hover{border-color:var(--ink);color:#fff;}
+  html[data-theme] .nav-tab.lap-add.open{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shc);}
+
+  /* Stats / Progress / Settings pages: keep the tab row, hide only the date strip */
+  html[data-theme] .app:has(:is(#panel-analytics,#panel-achievements,#panel-settings,#panel-notif).active) #sticky-top{display:block !important;grid-column:1 / -1;top:0 !important;padding-top:22px !important;}
+  html[data-theme] .app:has(:is(#panel-analytics,#panel-achievements,#panel-settings,#panel-notif).active) #sticky-top .strip-row{display:none;}
+  html[data-theme] .app:has(:is(#panel-analytics,#panel-achievements,#panel-settings,#panel-notif).active) .view-panel{grid-row:3;}
+
+  /* Add-new panel now drops down from the tab row instead of popping up from the sidebar */
+  html[data-theme] #quick-add.quick-add{left:var(--qa-x,40px) !important;top:var(--qa-y,150px) !important;bottom:auto !important;transform-origin:100% 0;}
+}
+
+/* ═══ v49: Calendar + Expenses tabs ═══ */
+.xw-wrap{padding:6px 14px 130px;}
+.xw-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 14px;}
+.xw-title{font:900 28px 'Figtree',sans-serif;color:var(--text);letter-spacing:-.01em;}
+.xw-nav{display:flex;align-items:center;gap:8px;}
+.xw-nav b{font:800 16px 'Figtree',sans-serif;min-width:140px;text-align:center;color:var(--text);}
+.xw-btn{border:2px solid var(--ink);background:var(--surface);color:var(--text);border-radius:12px;padding:8px 14px;font:800 14px 'Figtree',sans-serif;box-shadow:2px 3px 0 var(--shc);cursor:pointer;}
+.xw-btn:active{transform:translate(1px,2px);box-shadow:none;}
+.xw-btn.red{background:var(--fill);color:#fff;}
+.xw-card{background:var(--surface);border:2px solid var(--ink);border-radius:20px;box-shadow:3px 4px 0 var(--shc);padding:14px 16px;color:var(--text);}
+.xw-in{width:100%;min-width:0;box-sizing:border-box;border:2px solid var(--ink);border-radius:12px;background:var(--surface2);color:var(--text);padding:10px 12px;font:700 14px 'Figtree',sans-serif;}
+@media (pointer:coarse){.xw-in{font-size:16px;}}
+.xw-h{font:800 11px 'Figtree',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;}
+.xw-empty{font:600 13px 'Figtree',sans-serif;color:var(--muted);padding:8px 0;}
+
+/* calendar */
+.cal-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start;}
+.cal-dow,.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;}
+.cal-dow{margin-bottom:6px;}
+.cal-dow span{text-align:center;font:800 10.5px 'Figtree',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.cal-c{position:relative;text-align:left;min-height:58px;padding:6px;border:2px solid var(--ink);border-radius:13px;background:var(--surface);color:var(--text);cursor:pointer;display:flex;flex-direction:column;gap:3px;font-family:'Figtree',sans-serif;overflow:hidden;}
+.cal-c.dim{opacity:.4;}
+.cal-c.sel{box-shadow:3px 4px 0 var(--shc);transform:translate(-1px,-1px);}
+.cal-n{align-self:flex-start;min-width:24px;height:24px;line-height:24px;padding:0 4px;border-radius:8px;text-align:center;font:900 14px 'Figtree',sans-serif;}
+.cal-c.today .cal-n{background:var(--fill);color:#fff;}
+.cal-t{display:none;flex-direction:column;gap:2px;}
+.cal-t em{font:700 11px 'Figtree',sans-serif;font-style:normal;border-radius:6px;padding:1px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cal-t em.h{background:rgba(22,154,98,.18);color:var(--text);}
+.cal-t em.p{background:rgba(70,110,200,.18);color:var(--text);}
+.cal-t em.x{background:rgba(224,57,45,.16);color:var(--text);}
+.cal-dots{display:flex;gap:3px;margin-top:auto;}
+.cal-dots i,.cal-legend i{display:inline-block;width:7px;height:7px;border-radius:50%;}
+.cal-dots i.g,.cal-legend i.g{background:#169A62;}.cal-dots i.b,.cal-legend i.b{background:#4a6fc8;}.cal-dots i.r,.cal-legend i.r{background:#E0392D;}
+.cal-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font:700 12px 'Figtree',sans-serif;color:var(--muted);}
+.cal-legend span{display:inline-flex;align-items:center;gap:6px;}
+.cal-detail h4{margin:0 0 2px;font:900 20px 'Figtree',sans-serif;color:var(--text);}
+.cal-detail .cd-sub{font:700 12.5px 'Figtree',sans-serif;color:var(--muted);margin:0 0 10px;}
+.cd-sec{margin-top:12px;}
+.cd-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1.5px dashed rgba(32,29,20,.2);font:700 13.5px 'Figtree',sans-serif;}
+.cd-row b{flex:0 0 auto;font-weight:800;font-size:12.5px;min-width:62px;}
+.cd-row .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cd-row.done .t{text-decoration:line-through;opacity:.5;}
+.cd-row .v{flex:0 0 auto;font-weight:800;}
+.cd-add{margin-top:12px;width:100%;}
+
+/* expenses */
+.xe-sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px;}
+.xe-sum .xw-card{padding:12px 14px;}
+.xe-sum .k{font:800 10.5px 'Figtree',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+.xe-sum .v{font:900 24px 'Figtree',sans-serif;margin-top:2px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.xe-sum .v.red{color:var(--accent);}
+.xe-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px;}
+.xe-form #exp-note{grid-column:1 / -1;}
+.xe-form .xw-btn{grid-column:1 / -1;padding:11px;}
+.xe-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;}
+.xe-day{display:flex;justify-content:space-between;font:800 12px 'Figtree',sans-serif;color:var(--muted);margin:12px 0 2px;letter-spacing:.04em;}
+.xe-day:first-of-type{margin-top:0;}
+.xe-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1.5px dashed rgba(32,29,20,.2);}
+.xe-ic{flex:0 0 34px;width:34px;height:34px;border:2px solid var(--ink);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;}
+.xe-tx{flex:1;min-width:0;display:flex;flex-direction:column;}
+.xe-tx b{font:800 14px 'Figtree',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.xe-tx small{font:600 11.5px 'Figtree',sans-serif;color:var(--muted);}
+.xe-amt{font:900 15px 'Figtree',sans-serif;white-space:nowrap;}
+.xe-del{flex:0 0 26px;width:26px;height:26px;border:0;background:none;color:var(--muted);font:700 20px/1 'Figtree',sans-serif;cursor:pointer;border-radius:8px;}
+.xe-del:hover{color:#E5604D;}
+.xe-bar{margin:10px 0;}
+.xe-bar .l{display:flex;justify-content:space-between;font:800 13px 'Figtree',sans-serif;margin-bottom:4px;}
+.xe-bar .tr{height:14px;border:2px solid var(--ink);border-radius:99px;background:var(--surface2);overflow:hidden;}
+.xe-bar .tr i{display:block;height:100%;border-right:2px solid var(--ink);}
+
+@media (min-width:760px){
+  .cal-c{min-height:84px;}
+  .cal-t{display:flex;}
+  .cal-dots{display:none;}
+  .xe-sum{grid-template-columns:repeat(4,minmax(0,1fr));}
+  .xe-form{grid-template-columns:130px 160px minmax(0,1fr) 160px auto;}
+  .xe-form #exp-note{grid-column:auto;}
+  .xe-form .xw-btn{grid-column:auto;padding:10px 20px;}
+  .xe-cols{grid-template-columns:minmax(0,1fr) 320px;}
+}
+@media (min-width:1100px){
+  .cal-layout{grid-template-columns:minmax(0,1fr) 320px;}
+  .cal-detail{position:sticky;top:12px;}
+}
+/* phones: the tab row scrolls sideways so Calendar and Expenses fit beside Habits / Planner / Notes */
+@media not all and (min-width:1100px) and (hover:hover) and (pointer:fine){
+  html[data-theme] .nav-tabs{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:9px;padding-right:18px;}
+  html[data-theme] .nav-tabs::-webkit-scrollbar{display:none;}
+  html[data-theme] .nav-tab{flex:0 0 auto;min-width:88px;padding-left:16px;padding-right:16px;}
+}
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){
+  html[data-theme] .xw-wrap{padding:8px 0 40px;}
+  /* Calendar / Expenses use the full width like the Planner */
+  html[data-theme] .app:has(:is(#panel-calendar,#panel-expenses).active) .lap-side{display:none;}
+  html[data-theme] .app:has(:is(#panel-calendar,#panel-expenses).active) .view-panel{grid-column:1 / -1;}
+}
+@media (min-width:1100px) and (max-width:1439px) and (hover:hover) and (pointer:fine){
+  html[data-theme] .nav-tabs{gap:6px;}
+  html[data-theme] .nav-tab{font-size:13px;padding:10px 5px;}
+  html[data-theme] .nav-tab.lap-add{padding:10px 11px;}
+}
 </style>
 <script id="v33-native-bars">
 /* Android app: colour the status bar + navigation bar like the page (follows light/dark).
@@ -6434,7 +6807,7 @@ html[data-theme] .lg-sheet{flex:1 1 auto;width:100%;background:var(--surface);bo
   }
   document.addEventListener('mousedown',function(e){
     var box=document.getElementById('quick-add'); if(!box||box.hidden||!mq.matches) return;
-    if(e.target.closest('#quick-add')||e.target.closest('#nav-add')||e.target.closest('#tab-pop')) return;
+    if(e.target.closest('#quick-add')||e.target.closest('#nav-add')||e.target.closest('#lap-add')||e.target.closest('#tab-pop')) return;
     closeAdd();
   });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ var pop=document.getElementById('tab-pop'); if(!pop||pop.hidden) closeAdd(); } });
@@ -6460,6 +6833,151 @@ html[data-theme] .lg-sheet{flex:1 1 auto;width:100%;background:var(--surface);bo
     b.onclick=function(){strip.scrollBy({left:d*strip.clientWidth*0.8,behavior:'smooth'});};row.appendChild(b);}
   mk('l','‹',-1); mk('r','›',1);
   strip.addEventListener('wheel',function(e){ if(!mq.matches) return; if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){ strip.scrollLeft+=e.deltaY; e.preventDefault(); } },{passive:false});
+})();
+</script>
+
+<script>
+/* v48 desktop: top-row tabs for Stats / Progress / Settings + Add new */
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.nav-tab[data-lgo]'));
+  var add=document.getElementById('lap-add'), real=document.getElementById('nav-add'), box=document.getElementById('quick-add');
+  if(!tabs.length||!add) return;
+  function map(v){ return (v==='week'||v==='month'||v==='year')?'analytics':(v==='notif'?'settings':v); }
+  function sync(v){ v=map(v); tabs.forEach(function(t){ t.classList.toggle('active',t.getAttribute('data-lgo')===v); }); }
+  var base=window.switchView;
+  window.switchView=function(v){ base.apply(this,arguments); sync(v); };
+  tabs.forEach(function(t){
+    function go(){ window.switchView(t.getAttribute('data-lgo')); }
+    t.addEventListener('click',go);
+    t.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } });
+  });
+  function openAdd(){
+    var r=add.getBoundingClientRect(), w=300;
+    var x=Math.max(12,Math.min(window.innerWidth-w-12,Math.round(r.right-w)));
+    document.documentElement.style.setProperty('--qa-x',x+'px');
+    document.documentElement.style.setProperty('--qa-y',Math.round(r.bottom+10)+'px');
+    if(real) real.click();
+    setTimeout(function(){ add.classList.toggle('open',!!box&&!box.hidden); },0);
+  }
+  add.addEventListener('click',openAdd);
+  add.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openAdd(); } });
+  window.addEventListener('resize',function(){ if(box&&!box.hidden){ var r=add.getBoundingClientRect(); document.documentElement.style.setProperty('--qa-x',Math.max(12,Math.min(window.innerWidth-312,Math.round(r.right-300)))+'px'); document.documentElement.style.setProperty('--qa-y',Math.round(r.bottom+10)+'px'); } });
+  document.addEventListener('mousedown',function(e){ if(box&&!box.hidden&&!e.target.closest('#quick-add,#lap-add,#tab-pop')) add.classList.remove('open'); });
+})();
+</script>
+
+<script>
+/* v49: Calendar + Expenses */
+(function(){
+  var $=function(i){return document.getElementById(i);};
+  if(!$('panel-calendar')||!$('panel-expenses')) return;
+  var XKEY=NS+'chiefExpensesV1', ex=[];
+  var CATS=[{k:'food',i:'🍽️',n:'Food',c:'#f6dcce',b:'#e8826f'},{k:'travel',i:'🚌',n:'Travel',c:'#d9e6ee',b:'#6fa3d1'},{k:'shop',i:'🛍️',n:'Shopping',c:'#efd9e2',b:'#d98aa8'},{k:'bills',i:'🧾',n:'Bills',c:'#f1e3c4',b:'#e0b24d'},{k:'health',i:'💊',n:'Health',c:'#dce8d5',b:'#6fbf8a'},{k:'fun',i:'🎬',n:'Fun',c:'#dcd7e0',b:'#9a86c4'},{k:'other',i:'✨',n:'Other',c:'#dcd8cd',b:'#a39d8c'}];
+  function cat(k){for(var i=0;i<CATS.length;i++) if(CATS[i].k===k) return CATS[i]; return CATS[CATS.length-1];}
+  function load(){try{ex=JSON.parse(STORE.getItem(XKEY)||'[]')||[];}catch(e){ex=[];} if(!Array.isArray(ex)) ex=[];}
+  function saveEx(){try{STORE.setItem(XKEY,JSON.stringify(ex));}catch(e){} try{cloudPush('chiefExpensesV1');}catch(e){}}
+  function pad(n){return String(n).padStart(2,'0');}
+  function money(n){return '₹'+(Math.round(n*100)/100).toLocaleString('en-IN',{maximumFractionDigits:2});}
+  function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function monthOf(d){return new Date(d.getFullYear(),d.getMonth(),1);}
+  var calM=monthOf(new Date()), expM=monthOf(new Date()), calSel=dateKey(new Date());
+  function ttl(d){return MONTHS_FULL[d.getMonth()]+' '+d.getFullYear();}
+  function longDate(dk){var d=new Date(dk+'T00:00:00');return DAYS[d.getDay()]+', '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear();}
+  function spentOn(dk){var t=0;ex.forEach(function(e){if(e.date===dk) t+=+e.amt||0;});return t;}
+
+  /* ── Calendar ── */
+  function renderCal(){
+    load();
+    var y=calM.getFullYear(), m=calM.getMonth(), today=dateKey(new Date());
+    $('cal-title').textContent=ttl(calM);
+    var start=new Date(y,m,1-new Date(y,m,1).getDay()), h='';
+    for(var i=0;i<42;i++){
+      var d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i), dk=dateKey(d);
+      if(i>=35 && d.getMonth()!==m) break;
+      var tot=0,done=0; try{tot=totalOn(dk);done=doneOn(dk);}catch(e){}
+      var pd=plannerData[dk]||{}, np=((pd.schedule||[]).length)+((pd.events||[]).length), nt=(pd.todos||[]).length, sp=spentOn(dk);
+      var showHab=tot>0&&done>0&&dk<=today;
+      var t='',dots='';
+      if(showHab){t+='<em class="h">✓ '+done+'/'+tot+'</em>';dots+='<i class="g"></i>';}
+      if(np){t+='<em class="p">◷ '+np+' plan'+(np>1?'s':'')+'</em>';}
+      if(nt){t+='<em class="p">☐ '+nt+' to-do'+(nt>1?'s':'')+'</em>';}
+      if(np||nt) dots+='<i class="b"></i>';
+      if(sp){t+='<em class="x">'+money(sp)+'</em>';dots+='<i class="r"></i>';}
+      h+='<button type="button" class="cal-c'+(d.getMonth()!==m?' dim':'')+(dk===today?' today':'')+(dk===calSel?' sel':'')+'" data-dk="'+dk+'"><span class="cal-n">'+d.getDate()+'</span><span class="cal-t">'+t+'</span><span class="cal-dots">'+dots+'</span></button>';
+    }
+    $('cal-grid').innerHTML=h;
+    renderDetail();
+  }
+  function renderDetail(){
+    var dk=calSel, today=dateKey(new Date()), tot=0,done=0, secs=[];
+    try{tot=totalOn(dk);done=doneOn(dk);secs=secsFor(dk).map(function(s,sid){var c=catOn(s,sid,dk);return {n:s.label,i:s.icon||'•',d:c.done,t:c.total};});}catch(e){}
+    var pd=plannerData[dk]||{}, sch=(pd.schedule||[]).filter(function(x){return x&&x.time;}).sort(function(a,b){return a.time.localeCompare(b.time);}), todos=pd.todos||[];
+    var exs=ex.filter(function(e){return e.date===dk;}), sp=spentOn(dk);
+    var h='<h4>'+(dk===today?'Today':longDate(dk).split(',')[0])+'</h4><div class="cd-sub">'+longDate(dk)+'</div>';
+    h+='<div class="cd-sec"><div class="xw-h">Habits'+(tot?' · '+done+'/'+tot:'')+'</div>';
+    h+= (tot&&dk<=today) ? secs.map(function(s){return '<div class="cd-row"><span>'+esc(s.i)+'</span><span class="t">'+esc(s.n)+'</span><span class="v">'+s.d+'/'+s.t+'</span></div>';}).join('') : '<div class="xw-empty">'+(dk>today?'Habits open on the day itself.':'No habits recorded.')+'</div>';
+    h+='</div><div class="cd-sec"><div class="xw-h">Schedule</div>';
+    h+= sch.length ? sch.map(function(x){return '<div class="cd-row"><b>'+esc(typeof fmtTime==='function'?fmtTime(x.time):x.time)+'</b><span class="t">'+esc(x.title||x.name||'')+'</span></div>';}).join('') : '<div class="xw-empty">Nothing planned.</div>';
+    h+='</div><div class="cd-sec"><div class="xw-h">To-do</div>';
+    h+= todos.length ? todos.map(function(x){return '<div class="cd-row'+(x.checked?' done':'')+'"><span>'+(x.checked?'☑':'☐')+'</span><span class="t">'+esc(x.title||'')+'</span></div>';}).join('') : '<div class="xw-empty">No to-dos.</div>';
+    h+='</div><div class="cd-sec"><div class="xw-h">Spent'+(sp?' · '+money(sp):'')+'</div>';
+    h+= exs.length ? exs.map(function(e){var c=cat(e.cat);return '<div class="cd-row"><span>'+c.i+'</span><span class="t">'+esc(e.note||c.n)+'</span><span class="v">'+money(+e.amt||0)+'</span></div>';}).join('') : '<div class="xw-empty">No expenses.</div>';
+    h+='</div><button type="button" class="xw-btn red cd-add" id="cd-add">+ Add expense for this day</button>';
+    $('cal-detail').innerHTML=h;
+    $('cd-add').onclick=function(){ $('exp-date').value=dk; expM=monthOf(new Date(dk+'T00:00:00')); window.switchView('expenses'); setTimeout(function(){$('exp-amt').focus();},60); };
+  }
+  $('cal-grid').addEventListener('click',function(e){var b=e.target.closest('.cal-c');if(!b) return;calSel=b.getAttribute('data-dk');var d=new Date(calSel+'T00:00:00');if(d.getMonth()!==calM.getMonth()) calM=monthOf(d);renderCal();});
+  $('cal-prev').onclick=function(){calM=new Date(calM.getFullYear(),calM.getMonth()-1,1);renderCal();};
+  $('cal-next').onclick=function(){calM=new Date(calM.getFullYear(),calM.getMonth()+1,1);renderCal();};
+  $('cal-today').onclick=function(){calM=monthOf(new Date());calSel=dateKey(new Date());renderCal();};
+
+  /* ── Expenses ── */
+  $('exp-cat').innerHTML=CATS.map(function(c){return '<option value="'+c.k+'">'+c.i+' '+c.n+'</option>';}).join('');
+  $('exp-date').value=dateKey(new Date());
+  function renderExp(){
+    load();
+    var y=expM.getFullYear(), m=expM.getMonth(), ms=y+'-'+pad(m+1), today=new Date(), isCur=(today.getFullYear()===y&&today.getMonth()===m);
+    $('exp-title').textContent=ttl(expM);
+    var list=ex.filter(function(e){return String(e.date).indexOf(ms)===0;}).sort(function(a,b){return a.date===b.date?(a.id<b.id?1:-1):(a.date<b.date?1:-1);});
+    var total=0,by={}; list.forEach(function(e){var a=+e.amt||0;total+=a;by[e.cat]=(by[e.cat]||0)+a;});
+    var days=isCur?today.getDate():new Date(y,m+1,0).getDate(), tk=dateKey(today);
+    var todayAmt=spentOn(tk), top=null; Object.keys(by).forEach(function(k){if(!top||by[k]>by[top]) top=k;});
+    $('exp-sum').innerHTML=
+      '<div class="xw-card"><div class="k">This month</div><div class="v red">'+money(total)+'</div></div>'+
+      '<div class="xw-card"><div class="k">Today</div><div class="v">'+money(todayAmt)+'</div></div>'+
+      '<div class="xw-card"><div class="k">Daily average</div><div class="v">'+money(total/days)+'</div></div>'+
+      '<div class="xw-card"><div class="k">Top category</div><div class="v">'+(top?cat(top).i+' '+cat(top).n:'—')+'</div></div>';
+    var h='',last='';
+    list.forEach(function(e){
+      if(e.date!==last){last=e.date;var dt=spentOn(e.date);h+='<div class="xe-day"><span>'+longDate(e.date)+'</span><span>'+money(dt)+'</span></div>';}
+      var c=cat(e.cat);
+      h+='<div class="xe-row"><span class="xe-ic" style="background:'+c.c+'">'+c.i+'</span><span class="xe-tx"><b>'+esc(e.note||c.n)+'</b><small>'+c.n+'</small></span><span class="xe-amt">'+money(+e.amt||0)+'</span><button type="button" class="xe-del" data-id="'+esc(e.id)+'" aria-label="Delete expense" title="Delete">×</button></div>';
+    });
+    $('exp-list').innerHTML='<div class="xw-h">Expenses · '+list.length+'</div>'+(h||'<div class="xw-empty">No expenses this month. Add your first one above.</div>');
+    var ks=Object.keys(by).sort(function(a,b){return by[b]-by[a];}), ch='<div class="xw-h">By category</div>';
+    ch+= ks.length ? ks.map(function(k){var c=cat(k),pc=total?Math.round(by[k]/total*100):0;return '<div class="xe-bar"><div class="l"><span>'+c.i+' '+c.n+'</span><span>'+money(by[k])+' · '+pc+'%</span></div><div class="tr"><i style="width:'+Math.max(pc,3)+'%;background:'+c.b+'"></i></div></div>';}).join('') : '<div class="xw-empty">Nothing to show yet.</div>';
+    $('exp-cats').innerHTML=ch;
+  }
+  $('exp-list').addEventListener('click',function(e){
+    var b=e.target.closest('.xe-del'); if(!b) return;
+    var id=b.getAttribute('data-id'); load(); ex=ex.filter(function(x){return String(x.id)!==id;}); saveEx(); renderExp();
+    try{showToast('Expense deleted');}catch(_){}
+  });
+  function addExp(){
+    var amt=parseFloat($('exp-amt').value), dt=$('exp-date').value||dateKey(new Date());
+    if(!(amt>0)){try{showToast('Enter an amount first');}catch(_){} $('exp-amt').focus(); return;}
+    load(); ex.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),date:dt,amt:Math.round(amt*100)/100,cat:$('exp-cat').value,note:$('exp-note').value.trim()}); saveEx();
+    $('exp-amt').value='';$('exp-note').value='';
+    expM=monthOf(new Date(dt+'T00:00:00')); renderExp();
+    try{showToast('Added '+money(amt)+' ✦');}catch(_){}
+  }
+  $('exp-add').onclick=addExp;
+  ['exp-amt','exp-note'].forEach(function(i){$(i).addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addExp();}});});
+  $('exp-prev').onclick=function(){expM=new Date(expM.getFullYear(),expM.getMonth()-1,1);renderExp();};
+  $('exp-next').onclick=function(){expM=new Date(expM.getFullYear(),expM.getMonth()+1,1);renderExp();};
+
+  var base=window.switchView;
+  window.switchView=function(v){ base.apply(this,arguments); if(v==='calendar') renderCal(); else if(v==='expenses') renderExp(); };
 })();
 </script>
 </body>
