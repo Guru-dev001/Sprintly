@@ -2069,14 +2069,14 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
 <div class="sticky-top" id="sticky-top">
 <!-- NAV TABS -->
 <div class="nav-tabs">
-  <div class="nav-tab active" id="nav-period" role="button" tabindex="0" onclick="switchView('day')"><span id="nav-period-lbl">🎯 Habits</span></div>
-  <div class="nav-tab" id="nav-planner" onclick="switchView('planner')">✦ Planner</div>
-  <div class="nav-tab" id="nav-notes" onclick="switchView('notes')">📝 Notes</div>
-  <div class="nav-tab" id="nav-calendar" role="button" tabindex="0" data-lgo="calendar">🗓️ Calendar</div>
-  <div class="nav-tab" id="nav-expenses" role="button" tabindex="0" data-lgo="expenses">💸 Expenses</div>
-  <div class="nav-tab lap-tab" id="nav-stats" role="button" tabindex="0" data-lgo="analytics">📊 Stats</div>
-  <div class="nav-tab lap-tab" id="nav-progress" role="button" tabindex="0" data-lgo="achievements">🏆 Progress</div>
-  <div class="nav-tab lap-tab" id="nav-settings" role="button" tabindex="0" data-lgo="settings">⚙️ Settings</div>
+  <div class="nav-tab active" id="nav-period" role="button" tabindex="0" onclick="switchView('day')"><span id="nav-period-lbl">🎯 Today</span></div>
+  <div class="nav-tab" id="nav-planner" onclick="switchView('planner')">✦ Agenda</div>
+  <div class="nav-tab" id="nav-notes" onclick="switchView('notes')">📝 Notebook</div>
+  <div class="nav-tab" id="nav-calendar" role="button" tabindex="0" data-lgo="calendar">🗓️ Timeline</div>
+  <div class="nav-tab" id="nav-expenses" role="button" tabindex="0" data-lgo="expenses">💸 Money</div>
+  <div class="nav-tab lap-tab" id="nav-stats" role="button" tabindex="0" data-lgo="analytics">📊 Reports</div>
+  <div class="nav-tab lap-tab" id="nav-progress" role="button" tabindex="0" data-lgo="achievements">🏆 Goals</div>
+  <div class="nav-tab lap-tab" id="nav-settings" role="button" tabindex="0" data-lgo="settings">⚙️ Options</div>
   <div class="nav-tab lap-tab lap-add" id="lap-add" role="button" tabindex="0" aria-label="Add a new row">＋ Add new</div>
 </div>
 
@@ -2097,7 +2097,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
 
 <!-- ── STATS VIEW (Overview · Week · Month · Year) ── -->
 <div class="view-panel" id="panel-analytics">
-  <div class="pg-wrap" style="padding-bottom:0"><div class="pg-title">Stats</div></div>
+  <div class="pg-wrap" style="padding-bottom:0"><div class="pg-title">Reports</div></div>
   <div class="stats-seg" id="stats-seg" role="tablist" aria-label="Stats range">
     <button type="button" data-sub="overview" class="on">Overview</button>
     <button type="button" data-sub="week">Week</button>
@@ -2210,7 +2210,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
 <!-- ── ACHIEVEMENTS VIEW ── -->
 <div class="view-panel" id="panel-achievements">
   <div class="pg-wrap">
-        <div class="pg-title">Progress</div>
+        <div class="pg-title">Goals</div>
     <div class="pg-sub" id="ach-sub">Keep ticking habits to unlock badges.</div>
     <div class="appreciation" id="appreciation">
   <button class="appr-mascot" id="appr-mascot" type="button" aria-label="Boop the panda"><span class="sq"><span class="layer layer-dir"></span><span class="layer layer-react"></span></span></button>
@@ -2227,7 +2227,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
 <div class="view-panel" id="panel-calendar">
   <div class="xw-wrap">
     <div class="xw-head">
-      <div class="xw-title">Calendar</div>
+      <div class="xw-title">Timeline</div>
       <div class="xw-nav"><button class="xw-btn" id="cal-prev" type="button" aria-label="Previous month">‹</button><b id="cal-title"></b><button class="xw-btn" id="cal-next" type="button" aria-label="Next month">›</button><button class="xw-btn red" id="cal-today" type="button">Today</button></div>
     </div>
     <div class="cal-layout">
@@ -2245,7 +2245,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
 <div class="view-panel" id="panel-expenses">
   <div class="xw-wrap">
     <div class="xw-head">
-      <div class="xw-title">Expenses</div>
+      <div class="xw-title">Money</div>
       <div class="xw-nav"><button class="xw-btn" id="exp-prev" type="button" aria-label="Previous month">‹</button><b id="exp-title"></b><button class="xw-btn" id="exp-next" type="button" aria-label="Next month">›</button></div>
     </div>
     <div class="xe-sum" id="exp-sum"></div>
@@ -2266,7 +2266,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
 <!-- ── SETTINGS VIEW ── -->
 <div class="view-panel" id="panel-settings">
   <div class="pg-wrap">
-    <div class="pg-title">Settings</div>
+    <div class="pg-title">Options</div>
     <div class="set-card">
       <button class="set-row" type="button" id="set-profile"><span class="s-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span><span class="s-t">Profile<small id="set-profile-sub">Account and cloud sync</small></span><span class="s-go">›</span></button>
       <button class="set-row" type="button" id="set-theme"><span class="s-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></span><span class="s-t">Appearance<small id="set-theme-sub">Switch light / dark</small></span><span class="s-go">›</span></button>
@@ -2283,7 +2283,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
 <!-- ── NOTIFICATIONS VIEW ── -->
 <div class="view-panel" id="panel-notif">
   <div class="pg-wrap">
-    <div class="pg-title"><button class="nf-back" type="button" id="nf-back" aria-label="Back to settings">‹</button>Notifications</div>
+    <div class="pg-title"><button class="nf-back" type="button" id="nf-back" aria-label="Back to options">‹</button>Notifications</div>
     <div class="set-card"><div class="set-row nf-row" id="r-enabled"><span class="s-t">Enable notifications<small>Keeps you on track every day</small></span><label class="nf-sw"><input type="checkbox" id="nf-enabled" aria-label="Enable notifications"><span></span></label></div></div>
     <div class="nf-h">Task reminders</div>
     <div class="set-card">
@@ -5605,10 +5605,10 @@ init();
 
 <nav class="bnav" id="bnav" aria-label="Main navigation"><i class="bnav-shadow" aria-hidden="true"></i><span class="lap-brand" aria-hidden="true">Sprintly</span>
   <button type="button" data-go="day" class="on" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 2.8 11.3a1 1 0 0 0 .66 1.75H5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-6.95h1.54a1 1 0 0 0 .66-1.75z"/></svg><span>Home</span></button>
-  <button type="button" data-go="analytics" aria-label="Stats"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="12" width="4.6" height="9" rx="1.3"/><rect x="9.7" y="3" width="4.6" height="18" rx="1.3"/><rect x="15.9" y="8" width="4.6" height="13" rx="1.3"/></svg><span>Stats</span></button>
+  <button type="button" data-go="analytics" aria-label="Reports"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="12" width="4.6" height="9" rx="1.3"/><rect x="9.7" y="3" width="4.6" height="18" rx="1.3"/><rect x="15.9" y="8" width="4.6" height="13" rx="1.3"/></svg><span>Reports</span></button>
   <button type="button" class="nav-add" id="nav-add" aria-label="Add a new row" aria-expanded="false"><span class="plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span></button>
-  <button type="button" data-go="achievements" aria-label="Progress"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.6" opacity=".28"/><path d="M12 3.5a8.5 8.5 0 1 1-8.5 8.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M8.6 12.2l2.5 2.5 4.3-4.9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Progress</span></button>
-  <button type="button" data-go="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg><span>Settings</span></button>
+  <button type="button" data-go="achievements" aria-label="Goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.6" opacity=".28"/><path d="M12 3.5a8.5 8.5 0 1 1-8.5 8.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M8.6 12.2l2.5 2.5 4.3-4.9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Goals</span></button>
+  <button type="button" data-go="settings" aria-label="Options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg><span>Options</span></button>
 </nav>
 <script>
 /* Bottom navigation + Achievements + Settings */
@@ -6720,6 +6720,15 @@ html[data-theme] .lg-sheet{flex:1 1 auto;width:100%;background:var(--surface);bo
   html[data-theme] .nav-tabs{gap:6px;}
   html[data-theme] .nav-tab{font-size:13px;padding:10px 5px;}
   html[data-theme] .nav-tab.lap-add{padding:10px 11px;}
+}
+
+/* v50 desktop Home: narrower habit category cards, three per row */
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){
+  html[data-theme] #sections{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+  html[data-theme] #sections .habit-item{padding-left:14px;padding-right:8px;}
+}
+@media (min-width:1280px) and (hover:hover) and (pointer:fine){
+  html[data-theme] #sections{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
 }
 </style>
 <script id="v33-native-bars">
