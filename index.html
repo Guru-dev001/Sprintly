@@ -178,6 +178,7 @@ html.theme-switching *:not(.theme-toggle):not(.theme-toggle *),html.theme-switch
   border:1px solid var(--border);background:var(--surface);color:var(--muted);
   cursor:pointer;transition:all 0.2s;letter-spacing:0.03em;text-transform:uppercase;
 }
+.nav-tab .ni{width:1.1em;height:1.1em;margin-right:.4em;vertical-align:-.17em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 .nav-tab.active{background:var(--fill);color:var(--on-fill);border-color:var(--accent);}
 
 /* ── VIEW PANELS ── */
@@ -2069,14 +2070,14 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
 <div class="sticky-top" id="sticky-top">
 <!-- NAV TABS -->
 <div class="nav-tabs">
-  <div class="nav-tab active" id="nav-period" role="button" tabindex="0" onclick="switchView('day')"><span id="nav-period-lbl">🎯 Today</span></div>
-  <div class="nav-tab" id="nav-planner" onclick="switchView('planner')">✦ Agenda</div>
-  <div class="nav-tab" id="nav-notes" onclick="switchView('notes')">📝 Notebook</div>
-  <div class="nav-tab" id="nav-calendar" role="button" tabindex="0" data-lgo="calendar">🗓️ Timeline</div>
-  <div class="nav-tab" id="nav-expenses" role="button" tabindex="0" data-lgo="expenses">💸 Money</div>
-  <div class="nav-tab lap-tab" id="nav-stats" role="button" tabindex="0" data-lgo="analytics">📊 Reports</div>
-  <div class="nav-tab lap-tab" id="nav-progress" role="button" tabindex="0" data-lgo="achievements">🏆 Goals</div>
-  <div class="nav-tab lap-tab" id="nav-settings" role="button" tabindex="0" data-lgo="settings">⚙️ Options</div>
+  <div class="nav-tab active" id="nav-period" role="button" tabindex="0" onclick="switchView('day')"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><span id="nav-period-lbl">Today</span></div>
+  <div class="nav-tab" id="nav-planner" onclick="switchView('planner')"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 4.9M3.5 12l1.2 1.2L7 10.9M3.5 18l1.2 1.2L7 16.9"/></svg>Agenda</div>
+  <div class="nav-tab" id="nav-notes" onclick="switchView('notes')"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z"/><path d="M9 8h6M9 12h6"/></svg>Notebook</div>
+  <div class="nav-tab" id="nav-calendar" role="button" tabindex="0" data-lgo="calendar"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M3 10h18M8 2.5v4M16 2.5v4"/></svg>Timeline</div>
+  <div class="nav-tab" id="nav-expenses" role="button" tabindex="0" data-lgo="expenses"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></svg>Money</div>
+  <div class="nav-tab lap-tab" id="nav-stats" role="button" tabindex="0" data-lgo="analytics"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5v17h17"/><path d="M8 16v-5M12.5 16V7.5M17 16v-8"/></svg>Reports</div>
+  <div class="nav-tab lap-tab" id="nav-progress" role="button" tabindex="0" data-lgo="achievements"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.2A3 3 0 0 0 7 10M17 6h3v1.2A3 3 0 0 1 17 10M12 14v4M8.5 20.5h7"/></svg>Goals</div>
+  <div class="nav-tab lap-tab" id="nav-settings" role="button" tabindex="0" data-lgo="settings"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h10M17 6h4M3 12h4M11 12h10M3 18h12M19 18h2"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>Options</div>
   <div class="nav-tab lap-tab lap-add" id="lap-add" role="button" tabindex="0" aria-label="Add a new row">＋ Add new</div>
 </div>
 
@@ -2167,6 +2168,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
 <!-- ── NOTES VIEW ── -->
 <div class="view-panel" id="panel-notes">
   <div class="notes-wrap" id="notes-wrap">
+    <div class="lap-ptitle">Notebook</div>
     <div class="notes-bar">
       <input class="notes-search" id="notes-search" type="search" placeholder="Search notes…" aria-label="Search notes" autocomplete="off">
       <button class="notes-add" id="notes-add" type="button">+ New note</button>
@@ -2178,6 +2180,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
 <!-- ── PLANNER VIEW ── -->
 <div class="view-panel" id="panel-planner">
   <div class="planner-wrap">
+    <div class="lap-ptitle">Agenda</div>
 
     <!-- Date navigation -->
     <div class="planner-date-row">
@@ -2248,6 +2251,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
       <div class="xw-title">Money</div>
       <div class="xw-nav"><button class="xw-btn" id="exp-prev" type="button" aria-label="Previous month">‹</button><b id="exp-title"></b><button class="xw-btn" id="exp-next" type="button" aria-label="Next month">›</button></div>
     </div>
+    <div class="xm-grid"><div class="xm-col">
     <div class="xe-sum" id="exp-sum"></div>
     <div class="xw-card xe-form">
       <input class="xw-in" id="exp-amt" type="number" inputmode="decimal" min="0" step="any" placeholder="Amount ₹" aria-label="Amount">
@@ -2256,10 +2260,12 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
       <input class="xw-in" id="exp-date" type="date" aria-label="Date">
       <button class="xw-btn red" id="exp-add" type="button">+ Add</button>
     </div>
-    <div class="xe-cols">
+    </div><div class="xm-col">
       <div class="xw-card xe-list" id="exp-list"></div>
+    </div><div class="xm-col">
       <div class="xw-card xe-cats" id="exp-cats"></div>
-    </div>
+      <div class="xw-card xe-daily" id="exp-daily"></div>
+    </div></div>
   </div>
 </div>
 
@@ -2276,7 +2282,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
     <div class="set-card">
       <button class="set-row danger" type="button" id="set-out"><span class="s-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="M16 8l4 4-4 4M20 12H9"/></svg></span><span class="s-t">Log out</span></button>
     </div>
-    <div class="set-ver">Sprintly</div>
+    <div class="set-ver">Sprintly · v56</div>
   </div>
 </div>
 
@@ -5650,7 +5656,7 @@ init();
       ['<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l1.8 4.7L17.5 9.5l-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8z"/><path d="M18.5 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>','Perfect Five','5 perfect days',s.perfect,5],
       ['<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 9v6M12 9.5v5a1 1 0 0 0 2 0v-5a1 1 0 0 0-2 0zM16 9v6"/></svg>','Century','Tick 100 habits',s.done,100],
       ['<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3 2 5 5 5 9l-2 3H9l-2-3c0-4 2-7 5-9z"/><circle cx="12" cy="9" r="1.5"/><path d="M9 14l-2 4 3-1M15 14l2 4-3-1"/></svg>','Unstoppable','Tick 500 habits',s.done,500],
-      ['<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>','Organiser','Have 5 or more tabs',s.sections,5],
+      ['<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>','Organiser','Have 5 or more habit sections',s.sections,5],
       ['<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>','Regular','Track on 14 different days',s.days,14]
     ];
     var got=0, g=document.getElementById('ach-grid'); g.innerHTML='';
@@ -6730,6 +6736,135 @@ html[data-theme] .lg-sheet{flex:1 1 auto;width:100%;background:var(--surface);bo
 @media (min-width:1280px) and (hover:hover) and (pointer:fine){
   html[data-theme] #sections{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
 }
+/* v54 desktop: panda card + Today's Progress stay on EVERY page (Reports / Goals / Options too) */
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){
+  html[data-theme] .app:has(:is(#panel-analytics,#panel-achievements,#panel-settings,#panel-notif).active) .hero{
+    display:block !important;grid-column:1;grid-row:1;position:sticky !important;top:0 !important;z-index:42;background:var(--bg);padding:22px 0 8px !important;}
+  html[data-theme] .app:has(:is(#panel-analytics,#panel-achievements,#panel-settings,#panel-notif).active) .hero-top{justify-content:flex-start;}
+  html[data-theme] .app:has(:is(#panel-analytics,#panel-achievements,#panel-settings,#panel-notif).active) #date-label{display:block !important;}
+  html[data-theme] .app:has(:is(#panel-analytics,#panel-achievements,#panel-settings,#panel-notif).active) .hero .brand{display:flex !important;}
+  html[data-theme] .app:has(:is(#panel-analytics,#panel-achievements,#panel-settings,#panel-notif).active) #prog-pin{display:block !important;}
+  /* tab row keeps the same width + position as on Today (under the panda card) */
+  html[data-theme] .app:has(:is(#panel-analytics,#panel-achievements,#panel-settings,#panel-notif).active) #sticky-top{
+    grid-column:1 !important;top:var(--lap-hero-h) !important;padding-top:0 !important;}
+}
+/* v55 Money: three columns on desktop (summary + add form | compact expense list | categories + daily chart) */
+.xm-grid{display:block;}
+.xm-col{display:contents;}
+.xe-list,.xe-cats,.xe-daily{margin-bottom:12px;}
+.xe-chip{display:none;}
+.xe-dbars{display:flex;align-items:flex-end;gap:5px;height:112px;margin-top:10px;}
+.xe-dbars div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font:800 10px 'Figtree',sans-serif;color:var(--muted);}
+.xe-dbars i{display:block;width:100%;background:var(--accent);border:2px solid var(--ink);border-radius:6px 6px 0 0;margin-bottom:3px;}
+.xe-dbars span{height:12px;line-height:12px;}
+@media (min-width:760px){
+  .xm-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px;align-items:start;}
+  .xm-grid .xe-sum,.xm-grid .xe-form{grid-column:1 / -1;margin-bottom:0;}
+  .xm-grid .xe-list{grid-row:span 2;margin-bottom:0;}
+  .xm-grid .xe-cats,.xm-grid .xe-daily{grid-column:2;margin-bottom:0;}
+}
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){
+  #panel-expenses .xm-grid{grid-template-columns:clamp(280px,25vw,350px) minmax(0,1.5fr) minmax(0,1fr);gap:14px;}
+  #panel-expenses .xm-col{display:flex;flex-direction:column;gap:14px;min-width:0;}
+  #panel-expenses .xm-col>*{margin:0 !important;grid-column:auto !important;grid-row:auto !important;}
+  #panel-expenses .xe-sum{grid-template-columns:1fr 1fr;}
+  #panel-expenses .xe-sum .xw-card:first-child{grid-column:1 / -1;padding:18px !important;}
+  #panel-expenses .xe-sum .xw-card:first-child .v{font-size:42px;}
+  #panel-expenses .xe-sum .xw-card:last-child{grid-column:1 / -1;}
+  html[data-theme="light"] #panel-expenses .xe-sum .xw-card:first-child{background:#f6dcce;}
+  #panel-expenses .xe-form{grid-template-columns:1fr 1fr;}
+  #panel-expenses .xe-form #exp-note{grid-column:1 / -1;}
+  #panel-expenses .xe-form .xw-btn{grid-column:auto;padding:10px;}
+  #panel-expenses #exp-list{padding:12px 14px;}
+  #panel-expenses #exp-list .xw-h{margin-bottom:4px;}
+  #panel-expenses .xe-ic,#panel-expenses .xe-tx small{display:none;}
+  #panel-expenses .xe-chip{display:inline-block;font:800 11px 'Figtree',sans-serif;padding:2px 9px;border:2px solid var(--ink);border-radius:99px;white-space:nowrap;color:#201d14;}
+  #panel-expenses .xe-row{padding:5px 0;gap:9px;}
+  #panel-expenses .xe-tx b{font-size:13px;}
+  #panel-expenses .xe-amt{font-size:13.5px;}
+  #panel-expenses .xe-del{flex:0 0 20px;width:20px;height:20px;font-size:17px;}
+  #panel-expenses .xe-day{background:var(--surface2);padding:5px 8px;border-radius:8px;margin:9px 0 1px;font-size:11px;}
+}
+
+/* ═══ v56 desktop polish (laptop only) ═══ */
+.lap-ptitle{display:none;}
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){
+  /* Habits: category cards flow down the columns, so no empty gap when there are 4 */
+  html[data-theme] #sections{display:block !important;column-count:2;column-gap:14px;padding-right:6px;}
+  html[data-theme] #sections .section-card{break-inside:avoid;-webkit-column-break-inside:avoid;margin:0 0 14px !important;}
+}
+@media (min-width:1280px) and (hover:hover) and (pointer:fine){
+  html[data-theme] #sections{column-count:3;}
+}
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){
+  /* date strip: soft fade instead of half-cut days */
+  html[data-theme] .strip-row .day-strip{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%);}
+  /* no floating date above the greeting card (the date strip already shows it) */
+  html[data-theme] .app #date-label#date-label#date-label{display:none !important;}
+  html[data-theme] .app .prog-pin::before{display:none !important;}
+  html[data-theme] .app .prog-pin{padding-top:27px !important;}
+  :root{--lap-hero-h:150px;}
+  /* slim greeting + progress bar on every tab except Habits */
+  html[data-theme] .app:not(:has(#panel-day.active)){--lap-card-h:74px;--lap-hero-h:108px;}
+  html[data-theme] .app:not(:has(#panel-day.active)) .lap-appr-slot .appreciation{padding:6px 18px 6px 12px;gap:12px;}
+  html[data-theme] .app:not(:has(#panel-day.active)) .lap-appr-slot .appr-mascot{width:54px;height:54px;margin:0;}
+  html[data-theme] .app:not(:has(#panel-day.active)) .lap-appr-slot .appr-title{font-size:19px;}
+  html[data-theme] .app:not(:has(#panel-day.active)) .lap-appr-slot .appr-sub{font-size:13px;}
+  html[data-theme] .app:not(:has(#panel-day.active)) .prog-pin .progress-hero{padding-top:6px;padding-bottom:6px;}
+
+  /* right panel */
+  .lap-big{font:900 38px/1 'Figtree',sans-serif;color:var(--text);padding:10px 0 2px;border-top:1.5px dashed rgba(32,29,20,.2);}
+  .lap-big span{font-size:14px;font-weight:800;color:var(--muted);}
+
+  /* page titles on Agenda + Notebook, like Timeline / Money / Reports */
+  html[data-theme] .lap-ptitle{display:block;font:900 28px 'Figtree',sans-serif;color:var(--text);letter-spacing:-.01em;margin:4px 0 12px;}
+
+  /* Agenda: compact cards, icon + title + count on one line, add button inside */
+  html[data-theme] .pl-tabs{align-items:start;}
+  html[data-theme] .pl-tab{min-height:0 !important;aspect-ratio:auto !important;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:16px 18px;}
+  html[data-theme] .pl-tab-top{display:contents;}
+  html[data-theme] .pl-tab-icon{order:1;}
+  html[data-theme] .pl-tab-title{order:2;flex:1 1 auto;margin:0;font-size:18px;}
+  html[data-theme] .pl-tab .todo-count-badge{order:3;}
+  html[data-theme] .pl-pv{order:4;flex:0 0 100%;}
+  html[data-theme] .pl-tab::after{order:5;flex:0 0 auto;font:800 13px 'Figtree',sans-serif;color:var(--text);border:2px dashed var(--ink);border-radius:12px;padding:7px 14px;background:var(--surface2);}
+  html[data-theme] #pl-tab-sched::after{content:'+ Add reminder';}
+  html[data-theme] #pl-tab-todo::after{content:'+ Add task';}
+
+  /* Notebook: 3-column grid + proper empty state */
+  html[data-theme] .notes-list{grid-template-columns:repeat(3,minmax(0,1fr));}
+  html[data-theme] .notes-list .notes-empty{padding:54px 20px;border:2px dashed var(--ink);border-radius:22px;background:var(--surface);font-size:16px;}
+  html[data-theme] .notes-list .notes-empty::before{content:'📝';display:block;font-size:42px;margin-bottom:10px;}
+
+  /* Timeline: grid ends where the greeting card ends, day panel sits under the progress card */
+  html[data-theme] .cal-layout{grid-template-columns:minmax(0,1fr) 340px;gap:31px;}
+
+  /* Money: add form now sits above the expense list */
+  html[data-theme] #panel-expenses .xe-form{grid-template-columns:1fr 1fr 1.1fr auto;align-items:center;}
+  html[data-theme] #panel-expenses .xe-form #exp-note{grid-column:1 / -1;order:5;}
+  html[data-theme] #panel-expenses .xe-form #exp-date{order:3;}
+  html[data-theme] #panel-expenses .xe-form .xw-btn{order:4;}
+
+  /* Reports: aligned edges, compact range pills, even card heights */
+  html[data-theme] #panel-analytics .stats-seg{max-width:440px;padding-left:0;padding-right:0;}
+  html[data-theme] #panel-analytics :is(.stats-row,.analytics-wrap,.week-nav,.month-nav){padding-left:0;padding-right:0;}
+  html[data-theme] #stats-sub-overview.active{align-items:stretch;column-gap:16px;}
+  html[data-theme] #stats-sub-overview .analytics-wrap{display:flex;}
+  html[data-theme] #stats-sub-overview .analytics-card{flex:1;display:flex;flex-direction:column;justify-content:flex-start;}
+  html[data-theme] #panel-analytics .spider-container .spider-svg{width:250px;}
+
+  /* Goals: 5 x 2 grid, no orphan card */
+  html[data-theme] .ach-grid{grid-template-columns:repeat(5,minmax(0,1fr));}
+  html[data-theme] .ach-grid .ach{padding:12px 12px 10px;}
+
+  /* Options: list on the left, Notifications on the right */
+  html[data-theme] #panel-settings .set-split{display:grid;grid-template-columns:minmax(320px,430px) minmax(0,1fr);gap:30px;align-items:start;}
+  html[data-theme] #panel-settings .set-split>.pg-wrap,html[data-theme] #panel-settings .set-split #panel-notif .pg-wrap{max-width:none !important;}
+  html[data-theme] #panel-settings .set-split #panel-notif{display:block !important;padding-top:0 !important;min-width:0;grid-column:2 !important;grid-row:1 !important;}
+  html[data-theme] #panel-settings .set-split>.pg-wrap{grid-column:1;grid-row:1;}
+  html[data-theme] #panel-settings .set-split #panel-notif .nf-back{display:none;}
+  html[data-theme] #panel-settings #set-notif{background:var(--surface2);}
+}
 </style>
 <script id="v33-native-bars">
 /* Android app: colour the status bar + navigation bar like the page (follows light/dark).
@@ -6781,12 +6916,23 @@ html[data-theme] .lg-sheet{flex:1 1 auto;width:100%;background:var(--surface);bo
     var sc=(d.schedule||[]).slice().sort(function(a,b){return (a.time||'99').localeCompare(b.time||'99');});
     var po={high:0,med:1,low:2};
     var td=(d.todos||[]).slice().sort(function(a,b){return ((a.checked?1:0)-(b.checked?1:0))||((po[a.priority]!=null?po[a.priority]:1)-(po[b.priority]!=null?po[b.priority]:1));});
-    var sig=JSON.stringify([dk,sc.map(function(i){return [i.id,i.time,i.title];}),td.map(function(t){return [t.id,t.title,t.checked];})]);
+    var pnA=document.getElementById('panel-notes'); var nSig=''; try{nSig=(pnA&&pnA.classList.contains('active')?'N':'T')+(STORE.getItem(NS+'chiefNotesV1')||'').length+'|'+calcStreak()+'|'+doneOn(dk);}catch(_){}
+    var sig=nSig+JSON.stringify([dk,sc.map(function(i){return [i.id,i.time,i.title];}),td.map(function(t){return [t.id,t.title,t.checked];})]);
     if(sig===last) return; last=sig;
     var sh=sc.length?sc.slice(0,8).map(function(i){return '<div class="lap-row"><b>'+(i.time?fmtTime(i.time):'Anytime')+'</b><span class="t">'+E(i.title)+'</span></div>';}).join(''):'<div class="lap-empty">Nothing planned yet</div>';
     var th=td.length?td.slice(0,10).map(function(t){return '<div class="lap-row'+(t.checked?' done':'')+'"><button type="button" class="lap-chk" data-id="'+E(t.id)+'" aria-label="Toggle task"></button><span class="t">'+E(t.title)+'</span></div>';}).join(''):'<div class="lap-empty">No tasks yet</div>';
+    var st=0,tot=0,dn=0; try{ st=calcStreak(); tot=totalOn(dk); dn=doneOn(dk); }catch(_){}
+    var streakCard='<div class="lap-card lap-streak"><h3>🔥 Streak<small>'+dn+' of '+tot+' habits today</small></h3><div class="lap-big">'+st+'<span> day'+(st===1?'':'s')+' in a row</span></div></div>';
+    var pn=document.getElementById('panel-notes');
+    if(pn&&pn.classList.contains('active')){
+      var nl=[]; try{ nl=JSON.parse(STORE.getItem(NS+'chiefNotesV1')||'[]'); if(!Array.isArray(nl)) nl=[]; }catch(_){}
+      nl=nl.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0);}).slice(0,6);
+      var nh=nl.length?nl.map(function(n){return '<div class="lap-row"><span class="t">'+E(String(n.title||n.body||'Untitled').replace(/\s+/g,' ').slice(0,60))+'</span></div>';}).join(''):'<div class="lap-empty">Your newest notes show up here</div>';
+      side.innerHTML='<div class="lap-card"><h3 data-go="notes">📝 Recent notes<small>'+nl.length+' shown</small></h3>'+nh+'</div>'+streakCard;
+      return;
+    }
     side.innerHTML='<div class="lap-card"><h3 data-go="planner">⏰ Schedule<small>'+sc.length+' today</small></h3>'+sh+'</div>'+
-                   '<div class="lap-card"><h3 data-go="planner">✦ To-do<small>'+td.filter(function(t){return !t.checked;}).length+' left</small></h3>'+th+'</div>';
+                   '<div class="lap-card"><h3 data-go="planner">✦ To-do<small>'+td.filter(function(t){return !t.checked;}).length+' left</small></h3>'+th+'</div>'+streakCard;
   }
   side.addEventListener('click',function(e){
     var h=e.target.closest('h3[data-go]'); if(h){ try{switchView('planner');}catch(_){} return; }
@@ -6960,12 +7106,18 @@ html[data-theme] .lg-sheet{flex:1 1 auto;width:100%;background:var(--surface);bo
     list.forEach(function(e){
       if(e.date!==last){last=e.date;var dt=spentOn(e.date);h+='<div class="xe-day"><span>'+longDate(e.date)+'</span><span>'+money(dt)+'</span></div>';}
       var c=cat(e.cat);
-      h+='<div class="xe-row"><span class="xe-ic" style="background:'+c.c+'">'+c.i+'</span><span class="xe-tx"><b>'+esc(e.note||c.n)+'</b><small>'+c.n+'</small></span><span class="xe-amt">'+money(+e.amt||0)+'</span><button type="button" class="xe-del" data-id="'+esc(e.id)+'" aria-label="Delete expense" title="Delete">×</button></div>';
+      h+='<div class="xe-row"><span class="xe-ic" style="background:'+c.c+'">'+c.i+'</span><span class="xe-tx"><b>'+esc(e.note||c.n)+'</b><small>'+c.n+'</small></span><span class="xe-chip" style="background:'+c.c+'">'+c.n+'</span><span class="xe-amt">'+money(+e.amt||0)+'</span><button type="button" class="xe-del" data-id="'+esc(e.id)+'" aria-label="Delete expense" title="Delete">×</button></div>';
     });
     $('exp-list').innerHTML='<div class="xw-h">Expenses · '+list.length+'</div>'+(h||'<div class="xw-empty">No expenses this month. Add your first one above.</div>');
     var ks=Object.keys(by).sort(function(a,b){return by[b]-by[a];}), ch='<div class="xw-h">By category</div>';
     ch+= ks.length ? ks.map(function(k){var c=cat(k),pc=total?Math.round(by[k]/total*100):0;return '<div class="xe-bar"><div class="l"><span>'+c.i+' '+c.n+'</span><span>'+money(by[k])+' · '+pc+'%</span></div><div class="tr"><i style="width:'+Math.max(pc,3)+'%;background:'+c.b+'"></i></div></div>';}).join('') : '<div class="xw-empty">Nothing to show yet.</div>';
     $('exp-cats').innerHTML=ch;
+    var per={}, pmx=0; list.forEach(function(e){var dn=parseInt(String(e.date).slice(8,10),10)||0; per[dn]=(per[dn]||0)+(+e.amt||0);});
+    for(var pk in per) if(per[pk]>pmx) pmx=per[pk];
+    var dd='<div class="xw-h">Daily spending · '+MONTHS[m]+' 1–'+days+'</div>';
+    if(pmx>0){ dd+='<div class="xe-dbars">'; for(var di=1; di<=days; di++){ var pv=per[di]||0, ph=pv?Math.max(4,Math.round(pv/pmx*84)):2; dd+='<div title="'+di+' '+MONTHS[m]+' · '+money(pv)+'"><i style="height:'+ph+'px"></i><span>'+((di===1||di%5===0||di===days)?di:'')+'</span></div>'; } dd+='</div>'; }
+    else dd+='<div class="xw-empty">Nothing to show yet.</div>';
+    $('exp-daily').innerHTML=dd;
   }
   $('exp-list').addEventListener('click',function(e){
     var b=e.target.closest('.xe-del'); if(!b) return;
@@ -6987,6 +7139,36 @@ html[data-theme] .lg-sheet{flex:1 1 auto;width:100%;background:var(--surface);bo
 
   var base=window.switchView;
   window.switchView=function(v){ base.apply(this,arguments); if(v==='calendar') renderCal(); else if(v==='expenses') renderExp(); };
+})();
+</script>
+<script id="v56-options-split">
+(function(){
+  var mq=window.matchMedia('(min-width:1100px) and (hover:hover) and (pointer:fine)');
+  var ps=document.getElementById('panel-settings'), pn=document.getElementById('panel-notif');
+  if(!ps||!pn) return;
+  var home=pn.parentNode, after=pn.nextSibling, wrap=null;
+  function fit(){
+    if(mq.matches){
+      if(!wrap){ wrap=document.createElement('div'); wrap.className='set-split'; var pg=ps.querySelector('.pg-wrap'); ps.insertBefore(wrap,pg); wrap.appendChild(pg); }
+      wrap.appendChild(pn);
+    } else if(wrap){
+      var pg2=wrap.querySelector(':scope>.pg-wrap'); ps.appendChild(pg2); wrap.remove(); wrap=null; home.insertBefore(pn,after&&after.parentNode===home?after:null);
+    }
+  }
+  var r=document.getElementById('set-notif');
+  if(r) r.addEventListener('click',function(e){ if(mq.matches){ e.stopImmediatePropagation(); e.preventDefault(); } },true);
+  (mq.addEventListener?mq.addEventListener('change',fit):mq.addListener(fit));
+  fit();
+})();
+</script>
+<script id="v56-money-form">
+(function(){
+  var mq=window.matchMedia('(min-width:1100px) and (hover:hover) and (pointer:fine)');
+  var f=document.querySelector('#panel-expenses .xe-form'), cols=document.querySelectorAll('#panel-expenses .xm-col');
+  if(!f||cols.length<2) return;
+  function fit(){ if(mq.matches) cols[1].insertBefore(f,cols[1].firstChild); else cols[0].appendChild(f); }
+  (mq.addEventListener?mq.addEventListener('change',fit):mq.addListener(fit));
+  fit();
 })();
 </script>
 </body>
